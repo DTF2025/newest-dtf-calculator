@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apparel Calculator - DTF Designs</title>
+    <link href="https://cdn.replit.com/agent/bootstrap-agent-dark-theme.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='ui-enhancements.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='ui-dramatic-enhancements.css') }}">
+    <style>
+        body {
+            background: linear-gradient(135deg, #2c2c2c 0%, #1a1a1a 100%);
+            color: white;
+            min-height: 100vh;
+        }
+        .quote-section {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+    </style>
+</head>
+<body>
+    <div class="container py-4">
+        <div class="row mb-4">
+            <div class="col">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        {% if session.get('partner_authenticated') %}
+                        <li class="breadcrumb-item"><a href="{{ url_for('partner_hub') }}" class="text-warning"><i class="fas fa-handshake me-1"></i>Partner Portal</a></li>
+                        {% else %}
+                        <li class="breadcrumb-item"><a href="{{ url_for('customer') }}" class="text-light">Home</a></li>
+                        {% endif %}
+                        <li class="breadcrumb-item active text-white" aria-current="page">Apparel Calculator</li>
+                    </ol>
+                </nav>
+                <!-- Admin Panel Access -->
+                <div class="text-end">
+                    <a href="{{ url_for('admin_login') }}" class="btn btn-sm btn-outline-warning me-2">
+                        <i class="fas fa-user-shield me-1"></i>Admin Panel
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="alert alert-info" role="alert">
+            <small>Final pricing subject to artwork review and finishing options.</small>
+        </div>
+
+        {% if error %}
+        <div class="alert alert-danger" role="alert">
+            <strong>Error:</strong> {{ error }}
+        </div>
+        {% endif %}
+
+        <div class="card quote-section glow fade-in">
+            <div class="card-body">
+                <h5 class="card-title text-white fw-bold"><i class="fas fa-tshirt me-2"></i>Apparel Calculator</h5>
+                <form method="POST" enctype="multipart/form-data" id="quoteForm" onsubmit="debugFormSubmit(event)">
+                    
+                    <!-- Apparel Section -->
+                    <div class="mb-3">
+                        <h6>Apparel Items</h6>
+                        <div class="row g-2 mb-2 text-muted small">
+                            <div class="col-md-4"><strong>Garment Type</strong></div>
+                            <div class="col-md-2"><strong>Size</strong></div>
+                            <div class="col-md-2"><strong>Quantity</strong></div>
+                            <div class="col-md-2"><strong>Extra Designs</strong></div>
+                            <div class="col-md-2"><strong>Action</strong></div>
+                        </div>
+                        <div id="apparelItems" class="mb-3"></div>
+                        <button class="btn btn-secondary btn-sm" type="button" onclick="addApparelItem()">+ Add Item</button>
+                        <div class="form-text">Pricing based on quantity tiers. Larger quantities get better pricing.</div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="rush" class="form-label">Production Time</label>
+                            <select name="rush" class="form-select">
+                                <option value="Standard" {% if form_data.get('rush') == 'Standard' or not form_data.get('rush') %}selected{% endif %}>Standard (5-7 days)</option>
+                                <option value="Rush" {% if form_data.get('rush') == 'Rush' %}selected{% endif %}>Rush (2-3 days)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="notes" class="form-label">Special Instructions (Optional)</label>
+                        <textarea name="notes" class="form-control" rows="3" placeholder="Tell us about your project, colors, deadline, etc...">{{ form_data.get('notes', '') }}</textarea>
+                    </div>
+
+                    <!-- Customer Information Section -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h6 class="mb-0">💾 Quote & Contact Information</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label for="customer_name" class="form-label">Name</label>
+                                    <input type="text" name="customer_name" class="form-control" value="{{ form_data.get('customer_name', '') }}" placeholder="Your name">
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="customer_email" class="form-label">Email</label>
+                                    <input type="email" name="customer_email" class="form-control" value="{{ form_data.get('customer_email', '') }}" placeholder="your@email.com">
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="customer_phone" class="form-label">Phone (Optional)</label>
+                                    <input type="tel" name="customer_phone" class="form-control" value="{{ form_data.get('customer_phone', '') }}" placeholder="(555) 123-4567">
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="customer_company" class="form-label">Company (Optional)</label>
+                                    <input type="text" name="customer_company" class="form-control" value="{{ form_data.get('customer_company', '') }}" placeholder="Company name">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Discount Code Section - CUSTOMERS ONLY -->
+                    {% if request.endpoint == 'apparel_calculator' %}
+                    <div class="card mb-3 border-success">
+                        <div class="card-header bg-success text-white">
+                            <h6 class="mb-0"><i class="fas fa-percent me-2"></i>💰 GOT A DISCOUNT CODE? SAVE MONEY!</h6>
+                        </div>
+                        <div class="card-body">
+                            <label for="discount_code" class="form-label">🎫 Enter Your Discount Code</label>
+                            <div class="input-group input-group-lg">
+                                <span class="input-group-text bg-success text-white"><i class="fas fa-tag"></i></span>
+                                <input type="text" name="discount_code" id="discount_code" class="form-control form-control-lg" 
+                                       value="{{ form_data.get('discount_code', '') }}" 
+                                       placeholder="Enter discount code"
+                                       style="text-transform: uppercase; font-weight: bold; letter-spacing: 1px;"
+                                       onchange="console.log('Discount code changed to:', this.value)">
+                                <span class="input-group-text bg-warning text-dark">
+                                    <i class="fas fa-percentage"></i>
+                                </span>
+                            </div>
+                            <div class="form-text text-success">
+                                <i class="fas fa-star me-1"></i>
+                                <strong>SAVE BIG!</strong> Enter your discount code above to get instant savings on your order!
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Artwork Upload Section -->
+                    <div class="card mb-3">
+                        <div class="card-header">
+                            <h6 class="mb-0">📎 Upload Artwork Files (Optional)</h6>
+                        </div>
+                        <div class="card-body">
+                            <input type="file" class="form-control" name="artwork_files" id="artwork_files" 
+                                   accept=".jpg,.jpeg,.png,.gif,.pdf,.svg,.ai,.eps,.psd,.tiff,.bmp" 
+                                   multiple>
+                            <div class="form-text">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Upload your artwork files (JPG, PNG, PDF, AI, SVG, etc.). Multiple files allowed. Max 10MB per file.
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-calculator me-2"></i>Get My Quote
+                        </button>
+                    </div>
+                </form>
+
+                {% if result %}
+                <hr class="my-4">
+                
+                <h4 class="card-title text-success">Your Quote{% if result.quote_saved %} #{{ result.quote_number }}{% endif %}</h4>
+                
+                <!-- Quote Summary Section -->
+                <div class="alert alert-info mb-4" role="alert">
+                    <h6 class="alert-heading"><i class="fas fa-info-circle me-2"></i>Quote Summary</h6>
+                    
+                    {% if result.lines %}
+                    <!-- Detailed Apparel Line Items -->
+                    <div class="table-responsive">
+                        <table class="table table-sm table-borderless mb-0">
+                            <thead>
+                                <tr class="text-muted">
+                                    <th>Garment</th>
+                                    <th>Size</th>
+                                    <th>Qty</th>
+                                    <th>Extras</th>
+                                    <th class="text-end">Unit Price</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for line in result.lines %}
+                                <tr>
+                                    <td><strong>{{ line.garment }}</strong></td>
+                                    <td>{{ line.size }}</td>
+                                    <td>{{ line.qty }}</td>
+                                    <td>{{ line.extras if line.extras > 0 else '-' }}</td>
+                                    <td class="text-end">${{ line.unit }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% if form_data.get('rush') %}
+                    <hr class="my-2">
+                    <small><strong>Production Time:</strong> {{ form_data.get('rush') }}</small>
+                    {% endif %}
+                    {% endif %}
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-8">
+                        {% if result.get('discount_applied') %}
+                        <!-- DISCOUNT APPLIED - Show Before/After -->
+                        <div class="alert alert-success mb-3">
+                            <h5><i class="fas fa-check-circle me-2"></i>🎉 DISCOUNT APPLIED!</h5>
+                            <p class="mb-0">Your discount code <strong>{{ result['discount_code'] }}</strong> saved you <strong>${{ result['totals']['discount_amount'] }}</strong> ({{ result['discount_percentage'] }}% off)!</p>
+                        </div>
+                        
+                        <div class="card border-success">
+                            <div class="card-header bg-success text-white">
+                                <h6 class="mb-0"><i class="fas fa-receipt me-2"></i>Your Quote Breakdown</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-dark table-striped mb-0">
+                                        <tbody>
+                                            <tr>
+                                                <td><i class="fas fa-tags me-2"></i>Original Price</td>
+                                                <td class="text-end text-muted" style="text-decoration: line-through;">${{ result['totals']['original_price'] }}</td>
+                                            </tr>
+                                            <tr class="text-success border-success">
+                                                <td><i class="fas fa-percent me-2"></i><strong>Discount ({{ result['discount_code'] }} - {{ result['discount_percentage'] }}% off)</strong></td>
+                                                <td class="text-end text-success"><strong>-${{ result['totals']['discount_amount'] }}</strong></td>
+                                            </tr>
+                                            <tr class="table-success">
+                                                <td><i class="fas fa-dollar-sign me-2"></i><strong>YOUR FINAL PRICE</strong></td>
+                                                <td class="text-end"><h4 class="text-success mb-0"><strong>${{ result['totals']['quoted_price'] }}</strong></h4></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        {% else %}
+                        <!-- NO DISCOUNT - Regular pricing display -->
+                        <div class="table-responsive">
+                            <table class="table table-dark table-striped">
+                                <tbody>
+                                    {% if result.employee_breakdown %}
+                                    <!-- Employee Cost Analysis -->
+                                    <tr class="table-warning">
+                                        <td><strong>🔧 Employee Cost Analysis</strong></td>
+                                        <td></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Our True Cost</td>
+                                        <td class="text-end"><strong>${{ result.totals.true_cost }}</strong></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Customer Price</td>
+                                        <td class="text-end">${{ result.totals.customer_price }}</td>
+                                    </tr>
+                                    <tr class="text-success">
+                                        <td>Profit Amount</td>
+                                        <td class="text-end"><strong>${{ result.totals.profit_amount }}</strong></td>
+                                    </tr>
+                                    <tr class="text-info">
+                                        <td>Profit Margin</td>
+                                        <td class="text-end">{{ result.totals.profit_margin }}%</td>
+                                    </tr>
+                                    <tr class="text-info">
+                                        <td>Markup</td>
+                                        <td class="text-end">{{ result.totals.markup_percentage }}%</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Cost Per Unit</td>
+                                        <td class="text-end">${{ result.totals.true_cost_per_unit }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Price Per Unit</td>
+                                        <td class="text-end">${{ result.totals.unit_price }}</td>
+                                    </tr>
+                                    {% else %}
+                                    <!-- Customer View -->
+                                    <tr>
+                                        <td><strong>Total Quote</strong></td>
+                                        <td class="text-end"><strong>${{ result.totals.quoted_price }}</strong></td>
+                                    </tr>
+                                    {% if result.totals.regular_price and result.totals.regular_price > result.totals.quoted_price %}
+                                    <tr class="text-muted">
+                                        <td>Regular Price</td>
+                                        <td class="text-end text-decoration-line-through">${{ result.totals.regular_price }}</td>
+                                    </tr>
+                                    <tr class="text-warning">
+                                        <td><strong>Partner Discount Applied</strong></td>
+                                        <td class="text-end"><strong>{{ result.totals.percentage_off }}%</strong></td>
+                                    </tr>
+                                    <tr class="text-success">
+                                        <td>Your Savings</td>
+                                        <td class="text-end">${{ result.totals.savings_amount }}</td>
+                                    </tr>
+                                    {% endif %}
+                                    {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- Submit Quote for Review Button -->
+                <div class="text-center mt-4">
+                    <form action="{{ url_for('submit_quote_for_review') }}" method="POST" style="display: inline-block;">
+                        <!-- Include temp file information -->
+                        {% if result.temp_files %}
+                            {% for file in result.temp_files %}
+                                <input type="hidden" name="temp_files" value='{{ file | tojson }}'>
+                            {% endfor %}
+                        {% endif %}
+                        
+                        <!-- Show uploaded files if any -->
+                        {% if result.temp_files %}
+                            <div class="mb-3">
+                                <h6 class="text-success">📎 Uploaded Files ({{ result.temp_files|length }}):</h6>
+                                <div class="small text-muted">
+                                    {% for file in result.temp_files %}
+                                        <div>✓ {{ file.original_name }}</div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% endif %}
+                        
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="fas fa-paper-plane me-2"></i>Submit Quote for Review
+                        </button>
+                    </form>
+                    <p class="text-muted mt-2 small">
+                        <i class="fas fa-info-circle me-1"></i>
+                        Click to submit your quote for review. We'll contact you soon!
+                    </p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='ui-interactions.js') }}"></script>
+    <script>
+        const garments = {{ apparel_garments|tojson }};
+        const sizes = {{ size_options|tojson }};
+        let itemIndex = 0;
+
+        function createSelectOptions(list, placeholder = '', selectedValue = '') {
+            let options = placeholder ? `<option value="">${placeholder}</option>` : '';
+            return options + list.map(v => `<option value="${v}" ${v === selectedValue ? 'selected' : ''}>${v}</option>`).join('');
+        }
+
+        function addApparelItem(garmentValue = '', sizeValue = '', qtyValue = '12', extrasValue = '0') {
+            const container = document.getElementById('apparelItems');
+            const itemHTML = `
+                <div class="row g-2 mb-2 apparel-item" id="item-${itemIndex}">
+                    <div class="col-md-4">
+                        <select name="items-${itemIndex}-garment" class="form-select form-select-sm">
+                            ${createSelectOptions(garments, 'Select Garment Type', garmentValue)}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <select name="items-${itemIndex}-size" class="form-select form-select-sm">
+                            ${createSelectOptions(sizes, 'Select Size', sizeValue)}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <input name="items-${itemIndex}-qty" type="number" min="1" value="${qtyValue}" class="form-control form-control-sm" placeholder="Qty">
+                    </div>
+                    <div class="col-md-2">
+                        <input name="items-${itemIndex}-extras" type="number" min="0" value="${extrasValue}" class="form-control form-control-sm" placeholder="Extra designs">
+                    </div>
+                    <div class="col-md-2">
+                        <button type="button" class="btn btn-outline-danger btn-sm" onclick="removeItem(${itemIndex})">Remove</button>
+                    </div>
+                </div>`;
+            container.insertAdjacentHTML('beforeend', itemHTML);
+            itemIndex++;
+        }
+
+        function removeItem(index) {
+            document.getElementById(`item-${index}`).remove();
+        }
+
+        // Add first item on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if we have form data to restore
+            const formData = {{ form_data|tojson }};
+            let hasExistingItems = false;
+            
+            // Restore existing apparel items from form data
+            let itemsFound = {};
+            for (const key in formData) {
+                if (key.startsWith('items-')) {
+                    const match = key.match(/items-(\d+)-(\w+)/);
+                    if (match) {
+                        const itemIndex = match[1];
+                        const field = match[2];
+                        if (!itemsFound[itemIndex]) {
+                            itemsFound[itemIndex] = {};
+                        }
+                        itemsFound[itemIndex][field] = formData[key];
+                        hasExistingItems = true;
+                    }
+                }
+            }
+            
+            if (hasExistingItems) {
+                // Restore saved items
+                for (const idx in itemsFound) {
+                    const item = itemsFound[idx];
+                    addApparelItem(
+                        item.garment || '',
+                        item.size || '',
+                        item.qty || '12',
+                        item.extras || '0'
+                    );
+                }
+            } else {
+                // Add default empty item if no saved data
+                addApparelItem();
+            }
+        });
+
+        // Debug form submission
+        function debugFormSubmit(event) {
+            const formData = new FormData(event.target);
+            const discountCode = formData.get('discount_code');
+            console.log('DEBUG: Form submitting with discount_code =', discountCode);
+            
+            // Also check the input field directly
+            const discountInput = document.getElementById('discount_code');
+            console.log('DEBUG: Discount input field value =', discountInput.value);
+            
+            // Let form submit normally
+            return true;
+        }
+    </script>
+</body>
+</html>

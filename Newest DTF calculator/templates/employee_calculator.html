@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>🔧 DTF Designs Employee Calculator</title>
+    <link href="https://cdn.replit.com/agent/bootstrap-agent-dark-theme.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='ui-enhancements.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='ui-dramatic-enhancements.css') }}">
+    <style>
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        .fade-in { animation: fadeInUp 0.8s ease-out; }
+        .employee-hero { background: linear-gradient(135deg, #000000 0%, #333333 100%); padding: 3rem 0; margin: -2rem -15px 2rem -15px; border-bottom: 3px solid #666666; }
+        
+        body {
+            background: linear-gradient(135deg, #2c2c2c 0%, #1a1a1a 100%);
+            color: white;
+            min-height: 100vh;
+        }
+        .calculator-card {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+        .calculator-card:hover {
+            transform: translateY(-5px);
+            border-color: #dc3545;
+            box-shadow: 0 10px 30px rgba(220, 53, 69, 0.3);
+        }
+        .calculator-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: #dc3545;
+        }
+        .btn-calculator {
+            width: 100%;
+            padding: 1rem;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+        .btn-calculator:hover {
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+    <div class="employee-hero text-center text-white">
+        <div class="container">
+            <div class="fade-in">
+                <img src="{{ url_for('static', filename='images/dtf-logo.png') }}" alt="DTF Designs Logo" class="img-fluid mb-3" style="max-width: 400px; height: auto; filter: drop-shadow(0 5px 15px rgba(0,0,0,0.3));">
+                <h1 class="display-4 fw-bold mb-3">🔧 Employee Calculator 🔧</h1>
+                <div class="badge bg-warning text-dark fs-5 px-4 py-2 mb-3">⚡ Internal Cost Analysis & Profit Tracking ⚡</div>
+                <p class="lead mb-4">Cost breakdown, profit margins, and industry comparisons</p>
+                <div class="d-flex justify-content-center gap-3">
+                    <a href="/" class="btn btn-outline-light"><i class="fas fa-users"></i> Customer Calculator</a>
+                    <a href="{{ url_for('employee_logout') }}" class="btn btn-danger"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Calculator Selection -->
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <h3 class="text-center mb-5">Choose Your Calculator - Employee Cost Analysis</h3>
+                
+                <div class="row g-4">
+                    <!-- Apparel Calculator -->
+                    <div class="col-md-6 col-lg-4">
+                        <div class="calculator-card text-center">
+                            <div class="calculator-icon">
+                                <i class="fas fa-tshirt"></i>
+                            </div>
+                            <h4 class="mb-3">Apparel Calculator</h4>
+                            <p class="text-muted mb-4">T-shirts, hoodies, tank tops and more with DTF printing</p>
+                            <a href="/employee-apparel-calculator" class="btn btn-danger btn-calculator">
+                                <i class="fas fa-calculator me-2"></i>Cost Analysis
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Banner Calculator -->
+                    <div class="col-md-6 col-lg-4">
+                        <div class="calculator-card text-center">
+                            <div class="calculator-icon">
+                                <i class="fas fa-flag"></i>
+                            </div>
+                            <h4 class="mb-3">Banner Calculator</h4>
+                            <p class="text-muted mb-4">Professional vinyl banners for events and advertising</p>
+                            <a href="/employee-banner-calculator" class="btn btn-success btn-calculator">
+                                <i class="fas fa-calculator me-2"></i>Cost Analysis
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Sticker Calculator -->
+                    <div class="col-md-6 col-lg-4">
+                        <div class="calculator-card text-center">
+                            <div class="calculator-icon">
+                                <i class="fas fa-tags"></i>
+                            </div>
+                            <h4 class="mb-3">Sticker Calculator</h4>
+                            <p class="text-muted mb-4">Custom die-cut stickers with premium materials</p>
+                            <a href="/employee-sticker-calculator" class="btn btn-warning btn-calculator">
+                                <i class="fas fa-calculator me-2"></i>Cost Analysis
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Yard Sign Calculator -->
+                    <div class="col-md-6 col-lg-4">
+                        <div class="calculator-card text-center">
+                            <div class="calculator-icon">
+                                <i class="fas fa-sign"></i>
+                            </div>
+                            <h4 class="mb-3">Yard Sign Calculator</h4>
+                            <p class="text-muted mb-4">Corrugated plastic signs for real estate and campaigns</p>
+                            <a href="/employee-yard-sign-calculator" class="btn btn-info btn-calculator">
+                                <i class="fas fa-calculator me-2"></i>Cost Analysis
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Poster Calculator -->
+                    <div class="col-md-6 col-lg-4">
+                        <div class="calculator-card text-center">
+                            <div class="calculator-icon">
+                                <i class="fas fa-image"></i>
+                            </div>
+                            <h4 class="mb-3">Poster Calculator</h4>
+                            <p class="text-muted mb-4">High-quality posters for displays and presentations</p>
+                            <a href="{{ url_for('poster_calculator') }}" class="btn btn-secondary btn-calculator">
+                                <i class="fas fa-calculator me-2"></i>Cost Analysis
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center mt-5">
+                    <!-- Alert removed -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Apparel Calculator Form -->
+    {% if selected_category == 'Apparel' %}
+    <div class="container py-4">
+        <div class="row mb-4">
+            <div class="col">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="/employee-calculator" class="text-light">Employee Portal</a></li>
+                        <li class="breadcrumb-item active text-white" aria-current="page">Apparel Cost Analysis</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+
+
+        <div class="card" style="background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 15px; backdrop-filter: blur(10px);">
+            <div class="card-body">
+                <h5 class="card-title text-white fw-bold"><i class="fas fa-tshirt me-2"></i>Employee Apparel Cost Analysis</h5>
+                <form method="POST">
+                    <input type="hidden" name="category" value="Apparel">
+                    
+                    <!-- Apparel Section -->
+                    <div class="mb-3">
+                        <h6>Apparel Items</h6>
+                        <div class="row g-2 mb-2 text-muted small">
+                            <div class="col-md-4"><strong>Garment Type</strong></div>
+                            <div class="col-md-2"><strong>Size</strong></div>
+                            <div class="col-md-2"><strong>Quantity</strong></div>
+                            <div class="col-md-2"><strong>Extra Designs</strong></div>
+                            <div class="col-md-2"><strong>Action</strong></div>
+                        </div>
+                        <div id="apparelItems" class="mb-3"></div>
+                        <button class="btn btn-secondary btn-sm" type="button" onclick="addApparelItem()">+ Add Item</button>
+                        <div class="form-text">Employee cost analysis with profit margins</div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="rush" class="form-label">Production Time</label>
+                            <select name="rush" class="form-select">
+                                <option value="Standard">Standard (5-7 days)</option>
+                                <option value="Rush">Rush (2-3 days)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-warning btn-lg">
+                            <i class="fas fa-calculator me-2"></i>Analyze Costs & Profits
+                        </button>
+                    </div>
+                </form>
+
+                {% if result %}
+                <hr class="my-4">
+                
+                <h4 class="card-title text-warning">Employee Cost Analysis</h4>
+                
+                <!-- Quote Summary Section -->
+                <div class="mb-4">
+                    <h6><i class="fas fa-info-circle me-2"></i>Cost Breakdown</h6>
+                    
+                    {% if result.lines %}
+                    <!-- Detailed Apparel Line Items -->
+                    <div class="table-responsive">
+                        <table class="table table-sm table-borderless mb-0">
+                            <thead>
+                                <tr class="text-muted">
+                                    <th>Garment</th>
+                                    <th>Size</th>
+                                    <th>Qty</th>
+                                    <th>Extras</th>
+                                    <th class="text-end">Unit Price</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for line in result.lines %}
+                                <tr>
+                                    <td><strong>{{ line.garment }}</strong></td>
+                                    <td>{{ line.size }}</td>
+                                    <td>{{ line.qty }}</td>
+                                    <td>{{ line.extras if line.extras > 0 else '-' }}</td>
+                                    <td class="text-end">${{ line.unit }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="table-responsive">
+                            <table class="table table-dark table-striped">
+                                <tbody>
+                                    {% if result.employee_breakdown %}
+                                    <!-- Employee Cost Analysis -->
+                                    <tr class="table-warning">
+                                        <td><strong>🔧 Employee Cost Analysis</strong></td>
+                                        <td></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Our True Cost</td>
+                                        <td class="text-end"><strong>${{ result.totals.true_cost }}</strong></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Customer Price</td>
+                                        <td class="text-end">${{ result.totals.customer_price }}</td>
+                                    </tr>
+                                    <tr class="text-success">
+                                        <td>Profit Amount</td>
+                                        <td class="text-end"><strong>${{ result.totals.profit_amount }}</strong></td>
+                                    </tr>
+                                    <tr class="text-info">
+                                        <td>Profit Margin</td>
+                                        <td class="text-end">{{ result.totals.profit_margin }}%</td>
+                                    </tr>
+                                    <tr class="text-info">
+                                        <td>Markup</td>
+                                        <td class="text-end">{{ result.totals.markup_percentage }}%</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Cost Per Unit</td>
+                                        <td class="text-end">${{ result.totals.true_cost_per_unit }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Price Per Unit</td>
+                                        <td class="text-end">${{ result.totals.unit_price }}</td>
+                                    </tr>
+                                    {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const garments = {{ apparel_garments|tojson }};
+        const sizes = {{ size_options|tojson }};
+        let itemIndex = 0;
+
+        function createSelectOptions(list, placeholder = '') {
+            let options = placeholder ? `<option value="">${placeholder}</option>` : '';
+            return options + list.map(v => `<option value="${v}">${v}</option>`).join('');
+        }
+
+        function addApparelItem() {
+            const container = document.getElementById('apparelItems');
+            const itemHTML = `
+                <div class="row g-2 mb-2 apparel-item" id="item-${itemIndex}">
+                    <div class="col-md-4">
+                        <select name="items-${itemIndex}-garment" class="form-select form-select-sm">
+                            ${createSelectOptions(garments, 'Select Garment Type')}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <select name="items-${itemIndex}-size" class="form-select form-select-sm">
+                            ${createSelectOptions(sizes, 'Select Size')}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <input name="items-${itemIndex}-qty" type="number" min="1" value="12" class="form-control form-control-sm" placeholder="Qty">
+                    </div>
+                    <div class="col-md-2">
+                        <input name="items-${itemIndex}-extras" type="number" min="0" value="0" class="form-control form-control-sm" placeholder="Extra designs">
+                    </div>
+                    <div class="col-md-2">
+                        <button type="button" class="btn btn-outline-danger btn-sm" onclick="removeItem(${itemIndex})">Remove</button>
+                    </div>
+                </div>`;
+            container.insertAdjacentHTML('beforeend', itemHTML);
+            itemIndex++;
+        }
+
+        function removeItem(index) {
+            document.getElementById(`item-${index}`).remove();
+        }
+
+        // Add first item on page load if category is Apparel
+        document.addEventListener('DOMContentLoaded', function() {
+            if ('{{ selected_category }}' === 'Apparel') {
+                addApparelItem();
+            }
+        });
+    </script>
+    {% endif %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='ui-interactions.js') }}"></script>
+</body>
+</html>

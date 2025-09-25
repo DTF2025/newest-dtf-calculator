@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DTF Designs - Inventory Alerts</title>
+    <link href="https://cdn.replit.com/agent/bootstrap-agent-dark-theme.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='ui-enhancements.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='ui-dramatic-enhancements.css') }}">
+</head>
+<body>
+    <nav class="navbar navbar-dark bg-dark mb-4">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{{ url_for('admin_home') }}">
+                <i class="fas fa-tachometer-alt me-2"></i>DTF Designs Admin
+            </a>
+            <div>
+                <a href="{{ url_for('admin_home') }}" class="btn btn-outline-light me-2">
+                    <i class="fas fa-home"></i> Dashboard
+                </a>
+                <a href="{{ url_for('admin_logout') }}" class="btn btn-outline-danger">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+        </div>
+    </nav>
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>🚨 Inventory Alerts</h2>
+                <a href="{{ url_for('admin_inventory') }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Inventory
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card bg-danger text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="card-title">Out of Stock</h6>
+                            <h3>{{ out_of_stock_items|length }}</h3>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-times-circle fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-warning text-dark">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="card-title">Low Stock</h6>
+                            <h3>{{ low_stock_items|length }}</h3>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-exclamation-triangle fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="card-title">Active Alerts</h6>
+                            <h3>{{ active_alerts|length }}</h3>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-bell fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if out_of_stock_items %}
+    <!-- Out of Stock Items -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0"><i class="fas fa-times-circle"></i> Out of Stock Items</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Item</th>
+                                    <th>Category</th>
+                                    <th>Supplier</th>
+                                    <th>Lead Time</th>
+                                    <th>Min Stock</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in out_of_stock_items %}
+                                <tr class="table-danger">
+                                    <td>
+                                        <strong>{{ item.name }}</strong>
+                                        {% if item.description %}
+                                        <br><small class="text-muted">{{ item.description }}</small>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ item.category|title }}</td>
+                                    <td>
+                                        {{ item.supplier or 'N/A' }}
+                                        {% if item.supplier_sku %}
+                                        <br><small class="text-muted">SKU: {{ item.supplier_sku }}</small>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ item.lead_time_days }} days</td>
+                                    <td>{{ item.min_stock }} {{ item.unit }}</td>
+                                    <td>
+                                        <a href="{{ url_for('admin_inventory_edit', item_id=item.id) }}" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-edit"></i> Edit
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if low_stock_items %}
+    <!-- Low Stock Items -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-warning">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0"><i class="fas fa-exclamation-triangle"></i> Low Stock Items</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Item</th>
+                                    <th>Category</th>
+                                    <th>Current Stock</th>
+                                    <th>Min Stock</th>
+                                    <th>Supplier</th>
+                                    <th>Lead Time</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in low_stock_items %}
+                                {% if item.current_stock > 0 %}
+                                <tr class="table-warning">
+                                    <td>
+                                        <strong>{{ item.name }}</strong>
+                                        {% if item.description %}
+                                        <br><small class="text-muted">{{ item.description }}</small>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ item.category|title }}</td>
+                                    <td>
+                                        <span class="badge bg-warning text-dark">
+                                            {{ item.current_stock }} {{ item.unit }}
+                                        </span>
+                                    </td>
+                                    <td>{{ item.min_stock }} {{ item.unit }}</td>
+                                    <td>
+                                        {{ item.supplier or 'N/A' }}
+                                        {% if item.supplier_sku %}
+                                        <br><small class="text-muted">SKU: {{ item.supplier_sku }}</small>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ item.lead_time_days }} days</td>
+                                    <td>
+                                        <a href="{{ url_for('admin_inventory_edit', item_id=item.id) }}" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-edit"></i> Edit
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endif %}
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if active_alerts %}
+    <!-- Active Alerts -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">System Alerts</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Type</th>
+                                    <th>Item</th>
+                                    <th>Message</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for alert in active_alerts %}
+                                <tr>
+                                    <td>{{ alert.created_at|eastern_time('%m/%d/%Y') }}</td>
+                                    <td>
+                                        <span class="badge {% if alert.alert_type == 'out_of_stock' %}bg-danger{% elif alert.alert_type == 'low_stock' %}bg-warning{% else %}bg-info{% endif %}">
+                                            {{ alert.alert_type.replace('_', ' ')|title }}
+                                        </span>
+                                    </td>
+                                    <td>{{ alert.item.name }}</td>
+                                    <td>{{ alert.message }}</td>
+                                    <td>
+                                        {% if alert.is_acknowledged %}
+                                        <span class="badge bg-success">Acknowledged</span>
+                                        {% else %}
+                                        <span class="badge bg-primary">Active</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if not out_of_stock_items and not low_stock_items and not active_alerts %}
+    <div class="row">
+        <div class="col-12">
+            <div class="alert alert-success text-center">
+                <i class="fas fa-check-circle fa-3x mb-3"></i>
+                <h4>No Alerts!</h4>
+                <p class="mb-0">All inventory items are adequately stocked.</p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='ui-interactions.js') }}"></script>
+</body>
+</html>

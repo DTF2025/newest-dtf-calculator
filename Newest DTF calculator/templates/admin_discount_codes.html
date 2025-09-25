@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Discount Codes - DTF Designs Admin</title>
+    <link href="https://cdn.replit.com/agent/bootstrap-agent-dark-theme.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='ui-enhancements.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='ui-dramatic-enhancements.css') }}">
+</head>
+<body>
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2><i class="fas fa-tag me-2"></i>Manage Discount Codes</h2>
+                    <a href="{{ url_for('admin_panel') }}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>Back to Admin
+                    </a>
+                </div>
+
+                {% if error %}
+                <div class="alert alert-danger" role="alert">
+                    <i class="fas fa-exclamation-triangle me-2"></i>{{ error }}
+                </div>
+                {% endif %}
+
+                {% if success %}
+                <div class="alert alert-success" role="alert">
+                    <i class="fas fa-check-circle me-2"></i>{{ success }}
+                </div>
+                {% endif %}
+
+                <!-- Add New Discount Code Form -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5><i class="fas fa-plus me-2"></i>Add New Discount Code</h5>
+                    </div>
+                    <div class="card-body">
+                        <form method="POST" action="{{ url_for('admin_discount_codes') }}">
+                            <input type="hidden" name="action" value="add">
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <label for="code" class="form-label">Discount Code</label>
+                                    <input type="text" class="form-control" name="code" id="code" 
+                                           placeholder="e.g., SALE20" required>
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="discount_percentage" class="form-label">Discount %</label>
+                                    <input type="number" class="form-control" name="discount_percentage" 
+                                           id="discount_percentage" min="0" max="100" step="0.01" 
+                                           placeholder="20.00" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="description" class="form-label">Description</label>
+                                    <input type="text" class="form-control" name="description" id="description" 
+                                           placeholder="20% off sale promotion">
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">&nbsp;</label>
+                                    <button type="submit" class="btn btn-success w-100">
+                                        <i class="fas fa-plus me-2"></i>Add Code
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Current Discount Codes -->
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-list me-2"></i>Current Discount Codes</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if discount_codes %}
+                        <div class="table-responsive">
+                            <table class="table table-dark table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Code</th>
+                                        <th>Discount %</th>
+                                        <th>Description</th>
+                                        <th>Status</th>
+                                        <th>Created</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for code in discount_codes %}
+                                    <tr>
+                                        <td><strong>{{ code.code }}</strong></td>
+                                        <td>{{ code.discount_percentage }}%</td>
+                                        <td>{{ code.description or 'No description' }}</td>
+                                        <td>
+                                            {% if code.active %}
+                                                <span class="badge bg-success">Active</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">Inactive</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ code.created_at | eastern_time('%m/%d/%Y') if code.created_at else 'N/A' }}</td>
+                                        <td>
+                                            <form method="POST" action="{{ url_for('admin_discount_codes') }}" style="display: inline;">
+                                                <input type="hidden" name="action" value="toggle">
+                                                <input type="hidden" name="code_id" value="{{ code.id }}">
+                                                {% if code.active %}
+                                                    <button type="submit" class="btn btn-sm btn-warning" 
+                                                            onclick="return confirm('Deactivate this discount code?')">
+                                                        <i class="fas fa-pause me-1"></i>Deactivate
+                                                    </button>
+                                                {% else %}
+                                                    <button type="submit" class="btn btn-sm btn-success">
+                                                        <i class="fas fa-play me-1"></i>Activate
+                                                    </button>
+                                                {% endif %}
+                                            </form>
+                                            
+                                            <form method="POST" action="{{ url_for('admin_discount_codes') }}" style="display: inline;">
+                                                <input type="hidden" name="action" value="delete">
+                                                <input type="hidden" name="code_id" value="{{ code.id }}">
+                                                <button type="submit" class="btn btn-sm btn-danger" 
+                                                        onclick="return confirm('Permanently delete this discount code?')">
+                                                    <i class="fas fa-trash me-1"></i>Delete
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-tag fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">No discount codes created yet. Add one above to get started!</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='ui-interactions.js') }}"></script>
+</body>
+</html>

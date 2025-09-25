@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Partner Yard Sign Calculator - DTF Designs</title>
+    <link href="https://cdn.replit.com/agent/bootstrap-agent-dark-theme.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='ui-enhancements.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='ui-dramatic-enhancements.css') }}">
+    <style>
+        body {
+            background: linear-gradient(135deg, #2c2c2c 0%, #1a1a1a 100%);
+            color: white;
+            min-height: 100vh;
+        }
+        .quote-section {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+        .calculator-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            backdrop-filter: blur(5px);
+        }
+    </style>
+</head>
+<body>
+    <div class="container py-4">
+        <div class="row mb-4">
+            <div class="col">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{{ url_for('partner_hub') }}" class="text-warning"><i class="fas fa-handshake me-1"></i>Partner Hub</a></li>
+                        <li class="breadcrumb-item active text-white" aria-current="page">Yard Sign Calculator</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+
+        <div class="alert alert-warning" role="alert">
+            <i class="fas fa-handshake me-2"></i><strong>Partner Portal:</strong> You're receiving special partner pricing with 20% off customer rates!
+        </div>
+
+        {% if error %}
+        <div class="alert alert-danger" role="alert">
+            <strong>Error:</strong> {{ error }}
+        </div>
+        {% endif %}
+
+        <div class="card quote-section glow fade-in">
+            <div class="card-body">
+                <h5 class="card-title text-warning fw-bold"><i class="fas fa-sign me-2"></i>🤝 Partner Yard Sign Calculator</h5>
+                <p class="text-muted mb-3">Premium 24×18" corrugated plastic signs perfect for real estate, campaigns, and outdoor advertising with partner pricing.</p>
+                
+                <form method="POST" enctype="multipart/form-data" id="quoteForm">
+                    <!-- Partner File Upload Section -->
+                    <div class="card calculator-card mb-4">
+                        <div class="card-header">
+                            <h6 class="mb-0 text-warning"><i class="fas fa-upload me-2"></i>📎 Upload Artwork Files</h6>
+                        </div>
+                        <div class="card-body">
+                            <input type="file" class="form-control" name="artwork_files" id="artwork_files" 
+                                   accept=".jpg,.jpeg,.png,.gif,.pdf,.svg,.ai,.eps,.psd,.tiff,.bmp" 
+                                   multiple>
+                            <div class="form-text">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Upload artwork files for this order (JPG, PNG, PDF, AI, SVG, etc.). Multiple files allowed.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label for="qty" class="form-label">Quantity</label>
+                            <select name="qty" class="form-select" required>
+                                <option value="">Select Quantity...</option>
+                                {% for quantity in allowed_quantities %}
+                                <option value="{{ quantity }}" {% if form_data.get('qty')|int == quantity %}selected{% endif %}>{{ quantity }} signs</option>
+                                {% endfor %}
+                            </select>
+                            <small class="text-muted">Only specific quantities available for bulk pricing</small>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="add_stakes" class="form-label">Wire H-Stakes (10" × 30")</label>
+                            <select name="add_stakes" class="form-select">
+                                <option value="No" {% if form_data.get('add_stakes') != 'Yes' %}selected{% endif %}>No Stakes</option>
+                                <option value="Yes" {% if form_data.get('add_stakes') == 'Yes' %}selected{% endif %}>Add Stakes ($0.95 each)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4" id="stakesQtySection" style="display: {% if form_data.get('add_stakes') == 'Yes' %}block{% else %}none{% endif %};">
+                            <label for="stakes_qty" class="form-label">Stakes Quantity</label>
+                            <input type="number" step="1" min="0" name="stakes_qty" value="{{ form_data.get('stakes_qty', form_data.get('qty', '')) }}" class="form-control" placeholder="Stakes qty">
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="notes" class="form-label">Special Instructions (Optional)</label>
+                        <textarea name="notes" class="form-control" rows="3" placeholder="Tell us about your project, colors, deadline, etc...">{{ form_data.get('notes', '') }}</textarea>
+                    </div>
+
+                    <!-- Partner Information Section -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h6 class="mb-0">💼 Partner Information</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label for="customer_name" class="form-label">Partner Name</label>
+                                    <input type="text" name="customer_name" class="form-control" value="{{ form_data.get('customer_name', '') }}" placeholder="Your name" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="customer_email" class="form-label">Email</label>
+                                    <input type="email" name="customer_email" class="form-control" value="{{ form_data.get('customer_email', '') }}" placeholder="your@email.com" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="customer_phone" class="form-label">Phone (Optional)</label>
+                                    <input type="tel" name="customer_phone" class="form-control" value="{{ form_data.get('customer_phone', '') }}" placeholder="(555) 123-4567">
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="customer_company" class="form-label">Company</label>
+                                    <input type="text" name="customer_company" class="form-control" value="{{ form_data.get('customer_company', '') }}" placeholder="Company name">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-warning btn-lg">
+                            <i class="fas fa-calculator me-2"></i>Get Partner Quote
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Results Section -->
+                {% if result %}
+                <div class="card calculator-card mt-4">
+                    <div class="card-body">
+                        <h4 class="card-title text-success mb-4">
+                            <i class="fas fa-handshake me-2"></i>💼 Your Partner Quote
+                        </h4>
+                        
+                        <div class="table-responsive">
+                            <table class="table table-dark table-striped mb-0">
+                                <tbody>
+                                    <tr>
+                                        <td><i class="fas fa-store me-2"></i>Customer Price</td>
+                                        <td class="text-end text-muted"><s>${{ "%.2f"|format(result.totals.original_price) }}</s></td>
+                                    </tr>
+                                    <tr class="text-success">
+                                        <td><i class="fas fa-percent me-2"></i><strong>Partner Discount ({{ result.partner_discount_percent }}%)</strong></td>
+                                        <td class="text-end text-success"><strong>-${{ "%.2f"|format(result.totals.partner_discount) }}</strong></td>
+                                    </tr>
+                                    <tr class="table-success">
+                                        <td><i class="fas fa-handshake me-2"></i><strong>🎉 Your Partner Price</strong></td>
+                                        <td class="text-end"><h4 class="text-success mb-0"><strong>${{ "%.2f"|format(result.totals.quoted_price) }}</strong></h4></td>
+                                    </tr>
+                                    <tr>
+                                        <td><small class="text-muted">💡 Suggested Retail Price</small></td>
+                                        <td class="text-end"><small class="text-info">${{ "%.2f"|format(result.suggested_retail) }}</small></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <!-- Order Submission Section -->
+                        <div class="card border-warning mt-4">
+                            <div class="card-header bg-warning text-dark">
+                                <h6 class="mb-0"><i class="fas fa-paper-plane me-2"></i>📋 Submit Order for Review</h6>
+                            </div>
+                            <div class="card-body">
+                                <p class="mb-3">Ready to proceed? Submit this quote as an order for detailed review and production scheduling.</p>
+                                <form method="POST" action="{{ url_for('partner_submit_order') }}" enctype="multipart/form-data">
+                                    <input type="hidden" name="calculator_type" value="yard-signs">
+                                    <input type="hidden" name="quote_data" value='{{ result | tojson }}'>
+                                    <input type="hidden" name="form_data" value='{{ form_data.to_dict() | tojson }}'>
+                                    
+                                    <!-- Include temp file information -->
+                                    {% if temp_files %}
+                                        {% for file in temp_files %}
+                                            <input type="hidden" name="temp_files" value='{{ file | tojson }}'>
+                                        {% endfor %}
+                                    {% endif %}
+                                    
+                                    <!-- Show uploaded files if any -->
+                                    {% if temp_files %}
+                                        <div class="mb-3">
+                                            <h6 class="text-success">📎 Uploaded Files ({{ temp_files|length }}):</h6>
+                                            <div class="small text-muted">
+                                                {% for file in temp_files %}
+                                                    <div>✓ {{ file.original_name }}</div>
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+                                    {% endif %}
+                                    
+                                    <div class="mb-3">
+                                        <label for="order_notes" class="form-label">Additional Order Notes (Optional)</label>
+                                        <textarea name="order_notes" id="order_notes" class="form-control" rows="3" 
+                                                  placeholder="Any special requirements, deadlines, or instructions for this order..."></textarea>
+                                    </div>
+                                    
+                                    <div class="d-grid">
+                                        <button type="submit" class="btn btn-warning btn-lg">
+                                            <i class="fas fa-paper-plane me-2"></i>Submit Order for Review
+                                        </button>
+                                    </div>
+                                </form>
+                                
+                                <div class="alert alert-info mt-3 mb-0">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    <small>After submission, you'll receive a detailed order confirmation and production timeline via email.</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Show/hide stakes quantity section
+        document.querySelector('[name="add_stakes"]').addEventListener('change', function() {
+            const stakesSection = document.getElementById('stakesQtySection');
+            const stakesQtyInput = document.querySelector('[name="stakes_qty"]');
+            const qtySelect = document.querySelector('[name="qty"]');
+            
+            if (this.value === 'Yes') {
+                stakesSection.style.display = 'block';
+                // Default stakes quantity to match signs quantity
+                if (qtySelect.value) {
+                    stakesQtyInput.value = qtySelect.value;
+                }
+            } else {
+                stakesSection.style.display = 'none';
+                stakesQtyInput.value = '';
+            }
+        });
+        
+        // Update stakes quantity when signs quantity changes (if stakes are selected)
+        document.querySelector('[name="qty"]').addEventListener('change', function() {
+            const addStakes = document.querySelector('[name="add_stakes"]');
+            const stakesQtyInput = document.querySelector('[name="stakes_qty"]');
+            
+            if (addStakes.value === 'Yes' && this.value) {
+                stakesQtyInput.value = this.value;
+            }
+        });
+    </script>
+<script src="{{ url_for('static', filename='ui-interactions.js') }}"></script>
+</body>
+</html>

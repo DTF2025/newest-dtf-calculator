@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DTF Designs - Smart Inventory</title>
+    <link href="https://cdn.replit.com/agent/bootstrap-agent-dark-theme.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='ui-enhancements.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='ui-dramatic-enhancements.css') }}">
+    <style>
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+        }
+        
+        .inventory-card {
+            background: linear-gradient(145deg, #2d3748 0%, #4a5568 100%);
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+            margin-bottom: 15px;
+            overflow: hidden;
+            cursor: move;
+        }
+        
+        .inventory-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+        }
+        
+        .inventory-item {
+            transition: all 0.3s ease;
+        }
+        
+        .inventory-item.dragging {
+            opacity: 0.5;
+            transform: rotate(5deg);
+        }
+        
+        .inventory-item.drag-over {
+            transform: scale(1.05);
+            border: 2px dashed #667eea;
+            border-radius: 15px;
+        }
+        
+        .drag-placeholder {
+            background: linear-gradient(145deg, rgba(102, 126, 234, 0.2) 0%, rgba(118, 75, 162, 0.2) 100%);
+            border: 2px dashed #667eea;
+            border-radius: 15px;
+            height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #667eea;
+            font-weight: 600;
+        }
+        
+        .usage-stats {
+            background: rgba(0,0,0,0.2);
+            border-radius: 8px;
+            padding: 8px;
+            margin-top: 5px;
+        }
+        
+        .badge-outline-info {
+            background: rgba(13, 202, 240, 0.1);
+            border: 1px solid rgba(13, 202, 240, 0.3);
+            color: #0dcaf0;
+        }
+        
+        .badge-outline-secondary {
+            background: rgba(108, 117, 125, 0.1);
+            border: 1px solid rgba(108, 117, 125, 0.3);
+            color: #6c757d;
+        }
+        
+        .badge-outline-warning {
+            background: rgba(255, 193, 7, 0.1);
+            border: 1px solid rgba(255, 193, 7, 0.3);
+            color: #ffc107;
+        }
+        
+        .trend-indicator-real {
+            margin-top: 5px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            background: rgba(255,255,255,0.05);
+        }
+        
+        .stock-indicator {
+            height: 6px;
+            background: linear-gradient(90deg, #ef4444 0%, #f59e0b 50%, #10b981 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stock-level {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            background: rgba(255,255,255,0.9);
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+        
+        .item-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 15px;
+            margin: 0 0 12px 0;
+        }
+        
+        .status-good { background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important; }
+        .status-low { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important; }
+        .status-critical { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important; }
+        
+        .editable-field {
+            background: rgba(255,255,255,0.1);
+            border: 2px solid transparent;
+            border-radius: 8px;
+            padding: 8px 12px;
+            color: white;
+            transition: all 0.3s ease;
+        }
+        
+        .editable-field:focus {
+            background: rgba(255,255,255,0.2);
+            border-color: #667eea;
+            box-shadow: 0 0 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .quick-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+        
+        .action-btn {
+            flex: 1;
+            border: none;
+            border-radius: 8px;
+            padding: 6px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            text-align: center;
+        }
+        
+        .btn-add { background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; }
+        .btn-subtract { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color: white; }
+        .btn-edit { background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); color: white; }
+        
+        .action-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        
+        .trend-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: 600;
+        }
+        
+        .trend-up {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+        }
+        
+        .trend-down {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ffffff;  /* Changed to white for readability */
+            font-weight: bold;
+        }
+        
+        .trend-stable {
+            background: rgba(59, 130, 246, 0.2);
+            color: #3b82f6;
+        }
+        
+        .stats-card {
+            background: linear-gradient(145deg, #374151 0%, #4b5563 100%);
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            color: white;
+            text-align: center;
+            padding: 25px;
+            height: 100%;
+        }
+        
+        .stats-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            opacity: 0.8;
+        }
+        
+        .friday-btn {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            border: none;
+            border-radius: 12px;
+            padding: 15px 30px;
+            color: white;
+            font-weight: 700;
+            font-size: 1.1rem;
+            box-shadow: 0 8px 25px rgba(245, 158, 11, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .friday-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(245, 158, 11, 0.4);
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-dark bg-dark mb-4">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{{ url_for('admin_home') }}">
+                <i class="fas fa-cubes me-2"></i>DTF Designs - Smart Inventory
+            </a>
+            <div>
+                <a href="{{ url_for('admin_home') }}" class="btn btn-outline-light me-2">
+                    <i class="fas fa-home"></i> Dashboard
+                </a>
+                <a href="{{ url_for('admin_logout') }}" class="btn btn-outline-danger">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <!-- Header & Actions -->
+        <div class="row mb-4">
+            <div class="col-md-8">
+                <h2 class="text-white mb-3">
+                    <i class="fas fa-warehouse me-2"></i>Inventory Management
+                </h2>
+            </div>
+            <div class="col-md-4 text-end">
+                <a href="{{ url_for('admin_inventory_add') }}" class="btn btn-success me-3">
+                    <i class="fas fa-plus-circle"></i> Add New Item
+                </a>
+            </div>
+        </div>
+
+        <!-- Individual Item Tracking Info -->
+        <div class="alert alert-info mb-4">
+            <i class="fas fa-info-circle me-2"></i>
+            <strong>Individual Item Tracking:</strong> Each inventory card below shows its own status, stock levels, trends, and value tracking. Drag cards to reorder them!
+        </div>
+
+        <!-- Inventory Items Grid -->
+        <div class="row" id="inventory-grid">
+            {% for item in items %}
+            <div class="col-lg-3 col-md-4 col-sm-6 mb-3 inventory-item" draggable="true" data-item-id="{{ item.id }}">
+                <div class="inventory-card">
+                    <!-- Stock Level Indicator -->
+                    <div class="stock-indicator">
+                        {% set stock_percentage = (item.current_stock / (item.min_stock * 3)) * 100 if item.min_stock > 0 else 100 %}
+                        {% set capped_percentage = 100 if stock_percentage > 100 else stock_percentage %}
+                        <div class="stock-level" style="width: {{ capped_percentage }}%"></div>
+                    </div>
+                    
+                    <!-- Item Header -->
+                    <div class="item-header {% if item.current_stock <= item.min_stock %}status-critical{% elif item.current_stock < item.min_stock * 2 %}status-low{% else %}status-good{% endif %}">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h5 class="mb-1">{{ item.name }}</h5>
+                                <small>{{ item.category|title }}</small>
+                            </div>
+                            <div class="text-end">
+                                {% if item.trend_direction != 'no_data' %}
+                                <div class="trend-indicator {% if item.trend_direction == 'increasing' %}trend-up{% elif item.trend_direction == 'decreasing' %}trend-down{% else %}trend-stable{% endif %}">
+                                    {% if item.trend_direction == 'increasing' %}
+                                        <i class="fas fa-arrow-up"></i> +{{ item.trend_percentage }}%
+                                    {% elif item.trend_direction == 'decreasing' %}
+                                        <i class="fas fa-arrow-down"></i> -{{ item.trend_percentage }}%
+                                    {% else %}
+                                        <i class="fas fa-minus"></i> Stable
+                                    {% endif %}
+                                </div>
+                                {% else %}
+                                <div class="trend-indicator" style="background: rgba(108, 117, 125, 0.2); color: #6c757d;">
+                                    <i class="fas fa-clock"></i> No Data
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card-body p-4">
+                        <!-- Individual Item Status -->
+                        <div class="row mb-3">
+                            <div class="col-12">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    {% if item.current_stock == 0 %}
+                                        <span class="badge bg-danger"><i class="fas fa-times-circle me-1"></i>OUT OF STOCK</span>
+                                    {% elif item.current_stock <= item.min_stock %}
+                                        <span class="badge bg-warning"><i class="fas fa-exclamation-triangle me-1"></i>LOW STOCK</span>
+                                    {% else %}
+                                        <span class="badge bg-success"><i class="fas fa-check-circle me-1"></i>IN STOCK</span>
+                                    {% endif %}
+                                    
+                                    <div class="text-end">
+                                        <small class="text-muted">Stock Level:</small>
+                                        <strong class="text-info">{{ item.current_stock|int }}/{{ item.min_stock|int }} {{ item.unit }}</strong>
+                                    </div>
+                                </div>
+                                
+                                <!-- Individual Stock Progress Bar -->
+                                <div class="progress mb-2" style="height: 8px;">
+                                    {% set progress = (item.current_stock / (item.min_stock * 2)) * 100 if item.min_stock > 0 else 100 %}
+                                    {% set capped_progress = 100 if progress > 100 else progress %}
+                                    {% if item.current_stock == 0 %}
+                                        <div class="progress-bar bg-danger" style="width: 0%"></div>
+                                    {% elif item.current_stock <= item.min_stock %}
+                                        <div class="progress-bar bg-warning" style="width: {{ capped_progress }}%"></div>
+                                    {% else %}
+                                        <div class="progress-bar bg-success" style="width: {{ capped_progress }}%"></div>
+                                    {% endif %}
+                                </div>
+                                
+                                <!-- REAL Usage Trends -->
+                                <div class="row mb-3">
+                                    <div class="col-12">
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <small class="text-muted">
+                                                <i class="fas fa-chart-line me-1"></i><strong>Usage Trends:</strong>
+                                            </small>
+                                            <small class="text-warning">
+                                                <i class="fas fa-dollar-sign me-1"></i>
+                                                Value: ${{ "%.2f"|format(item.current_stock * item.cost_per_unit) }}
+                                            </small>
+                                        </div>
+                                        
+                                        <div class="usage-stats">
+                                            <div class="text-center py-3">
+                                                <i class="fas fa-chart-line-up fa-2x text-muted mb-2"></i>
+                                                <div>
+                                                    <small class="text-muted d-block"><strong>Trend data will appear here</strong></small>
+                                                    <small class="text-muted">Start doing weekly Friday updates to see:</small>
+                                                </div>
+                                                <div class="mt-2">
+                                                    <span class="badge badge-outline-info me-1">
+                                                        <i class="fas fa-calendar-week me-1"></i>Weekly usage
+                                                    </span>
+                                                    <span class="badge badge-outline-secondary me-1">
+                                                        <i class="fas fa-chart-trend-up me-1"></i>Trend analysis
+                                                    </span>
+                                                    <span class="badge badge-outline-warning">
+                                                        <i class="fas fa-clock me-1"></i>Reorder timing
+                                                    </span>
+                                                </div>
+                                                <div class="mt-2">
+                                                    <button class="btn btn-sm btn-outline-warning" onclick="location.href='{{ url_for('admin_inventory_update_stock') }}'">
+                                                        <i class="fas fa-calendar-check me-1"></i>Start Friday Update
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Editable Fields -->
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <label class="text-light mb-1"><small>Current Stock</small></label>
+                                <input type="number" class="form-control editable-field" 
+                                       value="{{ item.current_stock|int }}" 
+                                       data-field="stock" data-id="{{ item.id }}"
+                                       step="1" min="0" oninput="this.value = Math.floor(this.value)">
+                                <small class="text-muted">{{ item.unit }}</small>
+                            </div>
+                            <div class="col-6">
+                                <label class="text-light mb-1"><small>Reorder At</small></label>
+                                <input type="number" class="form-control editable-field" 
+                                       value="{{ item.min_stock|int }}" 
+                                       data-field="min_stock" data-id="{{ item.id }}"
+                                       step="1" min="0" oninput="this.value = Math.floor(this.value)">
+                                <small class="text-muted">{{ item.unit }}</small>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-12">
+                                <label class="text-light mb-1"><small>Cost per {{ item.unit }}</small></label>
+                                <div class="input-group">
+                                    <span class="input-group-text">$</span>
+                                    <input type="number" class="form-control editable-field" 
+                                           value="{{ item.cost_per_unit }}" step="1"
+                                           data-field="cost" data-id="{{ item.id }}">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        
+                        <!-- Quick Actions -->
+                        <div class="quick-actions">
+                            <button class="action-btn btn-add" onclick="adjustStock({{ item.id }}, 'add')">
+                                <i class="fas fa-plus"></i> Add
+                            </button>
+                            <button class="action-btn btn-subtract" onclick="adjustStock({{ item.id }}, 'subtract')">
+                                <i class="fas fa-minus"></i> Use
+                            </button>
+                            <a href="{{ url_for('admin_inventory_edit', item_id=item.id) }}" class="action-btn btn-edit">
+                                <i class="fas fa-edit"></i> Edit
+                            </a>
+                        </div>
+                        
+                        <!-- Delete Button (separate row) -->
+                        <div class="mt-2">
+                            <button class="btn btn-outline-danger btn-sm w-100" onclick="deleteItem({{ item.id }}, '{{ item.name }}')">
+                                <i class="fas fa-trash"></i> Remove Item
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Quick Adjust Modal -->
+    <div class="modal fade" id="adjustModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content bg-dark text-white">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="adjustTitle">Adjust Stock</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="adjustForm">
+                        <input type="hidden" id="adjustItemId">
+                        <input type="hidden" id="adjustType">
+                        <div class="mb-3">
+                            <label class="form-label">Quantity to <span id="adjustAction">add</span>:</label>
+                            <input type="number" class="form-control" id="adjustQuantity" min="0" step="1" required oninput="this.value = Math.floor(this.value)">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Reason:</label>
+                            <input type="text" class="form-control" id="adjustReason" placeholder="e.g., New delivery, Used for project">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="submitAdjustment()">Update Stock</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Wait for page to load
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Inventory page loaded!');
+            
+            // Initialize drag and drop
+            initializeDragAndDrop();
+            
+            // Auto-save editable fields
+            document.querySelectorAll('.editable-field').forEach(field => {
+                // Force whole numbers on stock inputs in real-time
+                if (field.dataset.field === 'stock' || field.dataset.field === 'min_stock') {
+                    field.addEventListener('input', function() {
+                        if (this.value.includes('.')) {
+                            this.value = Math.floor(parseFloat(this.value));
+                        }
+                    });
+                }
+                
+                field.addEventListener('blur', function() {
+                    const itemId = this.dataset.id;
+                    const fieldType = this.dataset.field;
+                    let value = this.value;
+                    
+                    // Convert stock fields to integers and enforce whole numbers
+                    if (fieldType === 'stock' || fieldType === 'min_stock') {
+                        value = Math.floor(parseFloat(value)) || 0;
+                        this.value = value; // Update the display to show the integer
+                    }
+                    
+                    console.log('Updating field:', fieldType, 'for item:', itemId, 'to:', value);
+                    
+                    // Make AJAX request to update field
+                    fetch('/admin/inventory/update-field', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            item_id: itemId,
+                            field: fieldType,
+                            value: value
+                        })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        console.log('Update response:', data);
+                        if (data.success) {
+                            this.classList.add('border-success');
+                            setTimeout(() => this.classList.remove('border-success'), 2000);
+                        } else {
+                            alert('Error updating field: ' + (data.error || 'Unknown error'));
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Update error:', error);
+                        alert('Error updating field: ' + error.message);
+                    });
+                });
+            });
+        });
+        
+        // Quick stock adjustment
+        function adjustStock(itemId, type) {
+            console.log('adjustStock called:', itemId, type);
+            
+            try {
+                document.getElementById('adjustItemId').value = itemId;
+                document.getElementById('adjustType').value = type;
+                document.getElementById('adjustAction').textContent = type;
+                document.getElementById('adjustTitle').textContent = type === 'add' ? 'Add Stock' : 'Use Stock';
+                
+                // Clear previous values
+                document.getElementById('adjustQuantity').value = '';
+                document.getElementById('adjustReason').value = '';
+                
+                const modal = new bootstrap.Modal(document.getElementById('adjustModal'));
+                modal.show();
+                console.log('Modal should be shown now');
+            } catch (error) {
+                console.error('Error opening modal:', error);
+                alert('Error opening adjustment modal: ' + error.message);
+            }
+        }
+        
+        function submitAdjustment() {
+            console.log('submitAdjustment called');
+            
+            const itemId = document.getElementById('adjustItemId').value;
+            const type = document.getElementById('adjustType').value;
+            const quantity = document.getElementById('adjustQuantity').value;
+            const reason = document.getElementById('adjustReason').value;
+            
+            if (!quantity || quantity <= 0) {
+                alert('Please enter a valid quantity');
+                return;
+            }
+            
+            console.log('Submitting adjustment:', { itemId, type, quantity, reason });
+            
+            fetch('/admin/inventory/adjust-stock', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    item_id: itemId,
+                    type: type,
+                    quantity: quantity,
+                    reason: reason
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                console.log('Adjustment response:', data);
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert('Error: ' + (data.error || 'Unknown error'));
+                }
+            })
+            .catch(error => {
+                console.error('Adjustment error:', error);
+                alert('Error submitting adjustment: ' + error.message);
+            });
+        }
+        
+        // Delete item function
+        function deleteItem(itemId, itemName) {
+            if (confirm(`Are you sure you want to permanently remove "${itemName}" from inventory? This cannot be undone.`)) {
+                fetch(`/admin/inventory/delete/${itemId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                })
+                .then(response => {
+                    if (response.ok) {
+                        location.reload();
+                    } else {
+                        alert('Error deleting item');
+                    }
+                })
+                .catch(error => {
+                    console.error('Delete error:', error);
+                    alert('Error deleting item: ' + error.message);
+                });
+            }
+        }
+        
+        // Drag and drop functionality
+        function initializeDragAndDrop() {
+            const grid = document.getElementById('inventory-grid');
+            const items = document.querySelectorAll('.inventory-item');
+            
+            items.forEach(item => {
+                item.addEventListener('dragstart', handleDragStart);
+                item.addEventListener('dragend', handleDragEnd);
+                item.addEventListener('dragover', handleDragOver);
+                item.addEventListener('drop', handleDrop);
+                item.addEventListener('dragenter', handleDragEnter);
+                item.addEventListener('dragleave', handleDragLeave);
+            });
+        }
+        
+        let draggedElement = null;
+        
+        function handleDragStart(e) {
+            draggedElement = this;
+            this.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/html', this.outerHTML);
+        }
+        
+        function handleDragEnd(e) {
+            this.classList.remove('dragging');
+            
+            // Remove drag-over class from all items
+            document.querySelectorAll('.inventory-item').forEach(item => {
+                item.classList.remove('drag-over');
+            });
+            
+            draggedElement = null;
+        }
+        
+        function handleDragOver(e) {
+            if (e.preventDefault) {
+                e.preventDefault();
+            }
+            e.dataTransfer.dropEffect = 'move';
+            return false;
+        }
+        
+        function handleDragEnter(e) {
+            if (this !== draggedElement) {
+                this.classList.add('drag-over');
+            }
+        }
+        
+        function handleDragLeave(e) {
+            this.classList.remove('drag-over');
+        }
+        
+        function handleDrop(e) {
+            if (e.stopPropagation) {
+                e.stopPropagation();
+            }
+            
+            if (draggedElement !== this) {
+                // Get the bounding rectangle of the target
+                const rect = this.getBoundingClientRect();
+                const midpoint = rect.top + rect.height / 2;
+                
+                // Determine if we should insert before or after
+                if (e.clientY < midpoint) {
+                    this.parentNode.insertBefore(draggedElement, this);
+                } else {
+                    this.parentNode.insertBefore(draggedElement, this.nextSibling);
+                }
+                
+                // Save the new order
+                saveNewOrder();
+            }
+            
+            this.classList.remove('drag-over');
+            return false;
+        }
+        
+        function saveNewOrder() {
+            const items = document.querySelectorAll('.inventory-item');
+            const newOrder = [];
+            
+            items.forEach((item, index) => {
+                newOrder.push({
+                    id: item.dataset.itemId,
+                    position: index
+                });
+            });
+            
+            // Send new order to server
+            fetch('/admin/inventory/reorder', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ order: newOrder })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    console.log('Order saved successfully');
+                    // Show brief success indicator
+                    showOrderSaved();
+                } else {
+                    console.error('Failed to save order');
+                }
+            })
+            .catch(error => {
+                console.error('Error saving order:', error);
+            });
+        }
+        
+        function showOrderSaved() {
+            // Create a temporary success message
+            const message = document.createElement('div');
+            message.textContent = 'New order saved!';
+            message.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+                color: white;
+                padding: 10px 20px;
+                border-radius: 8px;
+                box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+                z-index: 9999;
+                font-weight: 600;
+                animation: slideIn 0.3s ease;
+            `;
+            
+            document.body.appendChild(message);
+            
+            setTimeout(() => {
+                message.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => message.remove(), 300);
+            }, 2000);
+        }
+    </script>
+    
+    <style>
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        @keyframes slideOut {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(100%); opacity: 0; }
+        }
+    </style>
+<script src="{{ url_for('static', filename='ui-interactions.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DTF Designs - Admin Panel</title>
+    <link href="https://cdn.replit.com/agent/bootstrap-agent-dark-theme.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='ui-enhancements.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='ui-dramatic-enhancements.css') }}">
+</head>
+<body>
+    <div class="container py-5">
+        <div class="text-center mb-4">
+            <img src="{{ url_for('static', filename='images/dtf-logo.png') }}" alt="DTF Designs Logo" class="img-fluid mb-3" style="max-width: 400px; height: auto;">
+        </div>
+        <div class="text-center mb-5">
+            <h1 class="display-4 fw-bold text-primary mb-3">
+                <i class="fas fa-tachometer-alt me-3"></i>Business Control Center
+            </h1>
+            <p class="lead text-muted">Complete business management and analytics dashboard</p>
+            <div class="d-flex justify-content-center gap-2 mb-4">
+                <a href="{{ url_for('customer') }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-home me-1"></i>Customer Portal
+                </a>
+                <a href="{{ url_for('admin_logout') }}" class="btn btn-outline-danger">
+                    <i class="fas fa-sign-out-alt me-1"></i>Logout
+                </a>
+            </div>
+        </div>
+        
+        <!-- DAILY USAGE ANALYTICS TICKER -->
+        <div class="alert alert-info mb-4" style="background: linear-gradient(135deg, #8B0000 0%, #4a0000 100%); border: 2px solid #ff0000; box-shadow: 0 0 20px rgba(255, 0, 0, 0.3);">
+            <div class="row align-items-center text-white">
+                <div class="col-md-2 text-center">
+                    <i class="fas fa-chart-line fa-2x mb-2 text-warning"></i>
+                    <h6 class="fw-bold mb-0">DAILY USAGE</h6>
+                </div>
+                <div class="col-md-10">
+                    <div class="row" id="usage-ticker">
+                        <div class="col-md-3 text-center border-end border-light border-opacity-25">
+                            <div class="fw-bold text-warning fs-4" id="today-unique">-</div>
+                            <small class="text-light">Today's Visitors</small>
+                        </div>
+                        <div class="col-md-3 text-center border-end border-light border-opacity-25">
+                            <div class="fw-bold text-info fs-5" id="seven-day-avg">-</div>
+                            <small class="text-light">7-Day Average</small>
+                        </div>
+                        <div class="col-md-3 text-center border-end border-light border-opacity-25">
+                            <div class="fw-bold fs-5" id="delta-yesterday">-</div>
+                            <small class="text-light">vs Yesterday</small>
+                        </div>
+                        <div class="col-md-3 text-center">
+                            <div class="small text-light">
+                                <div><span class="badge bg-success me-1" id="customer-count">0</span>Customer</div>
+                                <div><span class="badge bg-primary me-1" id="partner-count">0</span>Partner</div>
+                                <div><span class="badge bg-warning me-1" id="employee-count">0</span>Employee</div>
+                                <div><span class="badge bg-danger me-1" id="admin-count">0</span>Admin</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="text-center mt-2">
+                <small class="text-light opacity-75">
+                    <i class="fas fa-sync-alt me-1" id="refresh-icon"></i>
+                    Last updated: <span id="last-updated">Loading...</span> 
+                    | Auto-refresh every 60s
+                </small>
+            </div>
+        </div>
+        
+        <!-- BUSINESS MANAGEMENT - PRIMARY CONTROLS -->
+        <div class="alert alert-primary mb-4" style="background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%); border: none;">
+            <div class="d-flex align-items-center">
+                <i class="fas fa-rocket fa-2x me-3 text-white"></i>
+                <div>
+                    <h4 class="text-white mb-1">🎯 Primary Business Controls</h4>
+                    <p class="text-white mb-0">Quote management, order tracking, and real-time business analytics</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-5">
+            <div class="col-md-3 mb-3">
+                <div class="card h-100" style="background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%); border: none; transform: scale(1); transition: transform 0.3s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                    <div class="card-body text-center text-white p-4">
+                        <div class="mb-3">
+                            <i class="fas fa-clipboard-list fa-3x mb-2"></i>
+                        </div>
+                        <h3 class="card-title fw-bold mb-3">Quote Management</h3>
+                        <p class="card-text mb-4">View, approve, and manage all customer quotes. Convert to orders with full tracking.</p>
+                        <a href="{{ url_for('admin_quotes') }}" class="btn btn-light btn-lg fw-bold">
+                            <i class="fas fa-arrow-right me-2"></i>Manage Quotes
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card h-100" style="background: linear-gradient(135deg, #198754 0%, #146c43 100%); border: none; transform: scale(1); transition: transform 0.3s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                    <div class="card-body text-center text-white p-4">
+                        <div class="mb-3">
+                            <i class="fas fa-box fa-3x mb-2"></i>
+                        </div>
+                        <h3 class="card-title fw-bold mb-3">Order Tracking</h3>
+                        <p class="card-text mb-4">Track orders through production, manage deadlines, and update customers.</p>
+                        <a href="{{ url_for('admin_orders') }}" class="btn btn-light btn-lg fw-bold">
+                            <i class="fas fa-arrow-right me-2"></i>Manage Orders
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card h-100" style="background: linear-gradient(135deg, #6f42c1 0%, #5a2d91 100%); border: none; transform: scale(1); transition: transform 0.3s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                    <div class="card-body text-center text-white p-4">
+                        <div class="mb-3">
+                            <i class="fas fa-users fa-3x mb-2"></i>
+                        </div>
+                        <h3 class="card-title fw-bold mb-3">CRM System</h3>
+                        <p class="card-text mb-4">Manage leads, deals, tasks, and customer relationships. Full sales pipeline tracking.</p>
+                        <a href="{{ url_for('crm_dashboard') }}" class="btn btn-light btn-lg fw-bold">
+                            <i class="fas fa-arrow-right me-2"></i>Open CRM
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card h-100" style="background: linear-gradient(135deg, #dc3545 0%, #b02a37 100%); border: none; transform: scale(1); transition: transform 0.3s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                    <div class="card-body text-center text-white p-4">
+                        <div class="mb-3">
+                            <i class="fas fa-chart-line fa-3x mb-2"></i>
+                        </div>
+                        <h3 class="card-title fw-bold mb-3">Analytics Dashboard</h3>
+                        <p class="card-text mb-4">Real-time business insights, charts, trends, and performance metrics.</p>
+                        <a href="{{ url_for('admin_analytics') }}" class="btn btn-light btn-lg fw-bold">
+                            <i class="fas fa-arrow-right me-2"></i>View Analytics
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- QUICK ACTIONS -->
+        <div class="mb-4">
+            <h4 class="text-center mb-4 text-muted">
+                <i class="fas fa-bolt me-2"></i>Quick Actions
+            </h4>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <div class="card border-info h-100" style="border-width: 2px !important;">
+                        <div class="card-body text-center p-4">
+                            <i class="fas fa-handshake fa-2x text-info mb-3"></i>
+                            <h5 class="card-title text-info fw-bold">Partner Management</h5>
+                            <p class="card-text">Manage partner categories and discount percentages for wholesale pricing.</p>
+                            <a href="{{ url_for('admin_partner_categories') }}" class="btn btn-info">
+                                <i class="fas fa-cog me-2"></i>Manage Partners
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <div class="card border-warning h-100" style="border-width: 2px !important;">
+                        <div class="card-body text-center p-4">
+                            <i class="fas fa-percentage fa-2x text-warning mb-3"></i>
+                            <h5 class="card-title text-warning fw-bold">Discount Codes</h5>
+                            <p class="card-text">Manage customer discount codes like PARADE20 and track usage statistics.</p>
+                            <a href="{{ url_for('admin_discount_codes') }}" class="btn btn-warning">
+                                <i class="fas fa-tags me-2"></i>Manage Discounts
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            </div>
+            <div class="row mt-3">
+                <div class="col-md-12 mb-3">
+                    <div class="card border-success h-100" style="border-width: 2px !important;">
+                        <div class="card-body text-center p-4">
+                            <i class="fas fa-boxes fa-2x text-success mb-3"></i>
+                            <h5 class="card-title text-success fw-bold">📦 Inventory Tracking</h5>
+                            <p class="card-text">Track DTF inks, powders, films, and materials. Update stock levels every Friday.</p>
+                            <a href="{{ url_for('admin_inventory') }}" class="btn btn-success">
+                                <i class="fas fa-warehouse me-2"></i>Manage Inventory
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <hr class="my-5">
+        <h4 class="text-center mb-4 text-muted">
+            <i class="fas fa-cogs me-2"></i>System Configuration
+        </h4>
+        
+        <div class="row g-3">
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm" style="background: rgba(255,255,255,0.05);">
+                    <div class="card-body text-center p-4">
+                        <i class="fas fa-boxes fa-2x text-primary mb-3"></i>
+                        <h5 class="card-title fw-bold">Materials</h5>
+                        <p class="card-text text-muted">Manage print materials, set sizes and costs</p>
+                        <a href="{{ url_for('admin_materials') }}" class="btn btn-primary">Manage Materials</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm" style="background: rgba(255,255,255,0.05);">
+                    <div class="card-body text-center p-4">
+                        <i class="fas fa-dollar-sign fa-2x text-success mb-3"></i>
+                        <h5 class="card-title fw-bold">Pricing Settings</h5>
+                        <p class="card-text text-muted">Adjust overhead, labor rates, and pricing</p>
+                        <a href="{{ url_for('admin_settings') }}" class="btn btn-success">Manage Settings</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm" style="background: rgba(255,255,255,0.05);">
+                    <div class="card-body text-center p-4">
+                        <i class="fas fa-tshirt fa-2x text-info mb-3"></i>
+                        <h5 class="card-title fw-bold">Apparel Items</h5>
+                        <p class="card-text text-muted">Manage apparel products and tier pricing</p>
+                        <a href="{{ url_for('admin_apparel') }}" class="btn btn-info">Manage Apparel</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm" style="background: rgba(255,255,255,0.05);">
+                    <div class="card-body text-center p-4">
+                        <i class="fas fa-calculator fa-2x text-warning mb-3"></i>
+                        <h5 class="card-title fw-bold">Calculator Settings</h5>
+                        <p class="card-text text-muted">Control calculator visibility and features</p>
+                        <a href="{{ url_for('admin_calculator_settings') }}" class="btn btn-warning">Manage Calculators</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm" style="background: rgba(255,255,255,0.05);">
+                    <div class="card-body text-center p-4">
+                        <i class="fas fa-envelope fa-2x text-secondary mb-3"></i>
+                        <h5 class="card-title fw-bold">Email Settings</h5>
+                        <p class="card-text text-muted">Configure email notifications and settings</p>
+                        <a href="{{ url_for('admin_email_settings') }}" class="btn btn-secondary">Email Settings</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm" style="background: rgba(255,255,255,0.05);">
+                    <div class="card-body text-center p-4">
+                        <i class="fas fa-folder-open fa-2x text-dark mb-3"></i>
+                        <h5 class="card-title fw-bold">File Manager</h5>
+                        <p class="card-text text-muted">View and manage uploaded customer files</p>
+                        <a href="{{ url_for('admin_file_manager') }}" class="btn btn-dark">View Files</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='ui-interactions.js') }}"></script>
+    
+    <!-- Usage Analytics Ticker JavaScript -->
+    <script>
+        let usageRefreshInterval;
+        
+        function updateUsageTicker() {
+            const refreshIcon = document.getElementById('refresh-icon');
+            refreshIcon.classList.add('fa-spin');
+            
+            fetch('/admin/api/usage/summary')
+                .then(response => response.json())
+                .then(data => {
+                    // Update main metrics
+                    document.getElementById('today-unique').textContent = data.today.unique_visitors;
+                    document.getElementById('seven-day-avg').textContent = data.trends.seven_day_avg;
+                    
+                    // Update delta vs yesterday with color coding
+                    const deltaElement = document.getElementById('delta-yesterday');
+                    const delta = data.trends.delta_vs_yesterday;
+                    const percentage = data.trends.growth_percentage;
+                    
+                    if (delta > 0) {
+                        deltaElement.innerHTML = `<span class="text-success">+${delta} (${percentage}%)</span>`;
+                    } else if (delta < 0) {
+                        deltaElement.innerHTML = `<span class="text-danger">${delta} (${percentage}%)</span>`;
+                    } else {
+                        deltaElement.innerHTML = `<span class="text-warning">${delta} (${percentage}%)</span>`;
+                    }
+                    
+                    // Update section breakdown
+                    const sections = data.today.sections;
+                    document.getElementById('customer-count').textContent = sections.customer?.unique_visitors || 0;
+                    document.getElementById('partner-count').textContent = sections.partner?.unique_visitors || 0;
+                    document.getElementById('employee-count').textContent = sections.employee?.unique_visitors || 0;
+                    document.getElementById('admin-count').textContent = sections.admin?.unique_visitors || 0;
+                    
+                    // Update last updated time
+                    const now = new Date();
+                    document.getElementById('last-updated').textContent = now.toLocaleTimeString();
+                    
+                    refreshIcon.classList.remove('fa-spin');
+                })
+                .catch(error => {
+                    console.error('Usage ticker update failed:', error);
+                    document.getElementById('today-unique').textContent = 'Error';
+                    document.getElementById('seven-day-avg').textContent = 'Error';
+                    document.getElementById('delta-yesterday').innerHTML = '<span class="text-danger">Error</span>';
+                    document.getElementById('last-updated').textContent = 'Error loading data';
+                    refreshIcon.classList.remove('fa-spin');
+                });
+        }
+        
+        // Initialize ticker on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            updateUsageTicker();
+            
+            // Set up auto-refresh every 60 seconds
+            usageRefreshInterval = setInterval(updateUsageTicker, 60000);
+        });
+        
+        // Clean up interval when page unloads
+        window.addEventListener('beforeunload', function() {
+            if (usageRefreshInterval) {
+                clearInterval(usageRefreshInterval);
+            }
+        });
+    </script>
+</body>
+</html>

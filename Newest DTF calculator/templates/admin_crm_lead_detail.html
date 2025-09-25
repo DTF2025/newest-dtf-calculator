@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lead Details - DTF Designs</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='ui-dramatic-enhancements.css') }}" rel="stylesheet">
+</head>
+<body class="dtf-admin-body">
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar Navigation -->
+            <nav class="col-md-3 col-lg-2 d-md-block bg-dark sidebar collapse">
+                <div class="position-sticky pt-3">
+                    <div class="sidebar-brand">
+                        <h4 class="text-white">DTF CRM</h4>
+                        <p class="text-muted small">Customer Management System</p>
+                    </div>
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link text-light" href="{{ url_for('crm_dashboard') }}">
+                                <i class="fas fa-tachometer-alt"></i> CRM Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white active" href="{{ url_for('crm_leads') }}">
+                                <i class="fas fa-users"></i> Lead Management
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-light" href="{{ url_for('crm_deals') }}">
+                                <i class="fas fa-handshake"></i> Deal Pipeline
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-light" href="{{ url_for('crm_tasks') }}">
+                                <i class="fas fa-tasks"></i> Task Management
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-light" href="{{ url_for('crm_interactions') }}">
+                                <i class="fas fa-comments"></i> Interactions
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-light" href="{{ url_for('crm_analytics') }}">
+                                <i class="fas fa-chart-line"></i> CRM Analytics
+                            </a>
+                        </li>
+                        <hr class="text-light">
+                        <li class="nav-item">
+                            <a class="nav-link text-light" href="{{ url_for('admin_home') }}">
+                                <i class="fas fa-arrow-left"></i> Back to Admin
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+            <!-- Main Content -->
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                    <h1 class="h2 text-white">{{ lead.first_name }} {{ lead.last_name }}</h1>
+                    <div class="btn-toolbar mb-2 mb-md-0">
+                        <div class="btn-group me-2">
+                            <a href="{{ url_for('crm_leads') }}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Back to Leads
+                            </a>
+                            {% if not lead.converted_to_customer %}
+                                <form method="POST" action="{{ url_for('crm_convert_lead', lead_id=lead.id) }}" class="d-inline">
+                                    <button type="submit" class="btn btn-success" onclick="return confirm('Convert this lead to customer?')">
+                                        <i class="fas fa-exchange-alt"></i> Convert to Customer
+                                    </button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Flash Messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <div class="alert-container">
+                            {% for category, message in messages %}
+                                <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+
+                <div class="row">
+                    <!-- Lead Information -->
+                    <div class="col-lg-8">
+                        <!-- Basic Information -->
+                        <div class="card dtf-card mb-4">
+                            <div class="card-header">
+                                <h5 class="mb-0">Lead Information</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <table class="table table-borderless">
+                                            <tr>
+                                                <td><strong>Name:</strong></td>
+                                                <td>{{ lead.first_name }} {{ lead.last_name }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Email:</strong></td>
+                                                <td><a href="mailto:{{ lead.email }}">{{ lead.email }}</a></td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Phone:</strong></td>
+                                                <td>
+                                                    {% if lead.phone %}
+                                                        <a href="tel:{{ lead.phone }}">{{ lead.phone }}</a>
+                                                    {% else %}
+                                                        -
+                                                    {% endif %}
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Company:</strong></td>
+                                                <td>{{ lead.company or '-' }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Job Title:</strong></td>
+                                                <td>{{ lead.job_title or '-' }}</td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <table class="table table-borderless">
+                                            <tr>
+                                                <td><strong>Source:</strong></td>
+                                                <td><span class="badge bg-secondary">{{ lead.source.replace('_', ' ').title() }}</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Status:</strong></td>
+                                                <td>
+                                                    <span class="badge bg-{{ 'success' if lead.status == 'qualified' else 'primary' if lead.status == 'new' else 'warning' if lead.status == 'nurturing' else 'info' if lead.status == 'contacted' else 'success' if lead.status == 'converted' else 'danger' }}">
+                                                        {{ lead.status.title() }}
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Lead Score:</strong></td>
+                                                <td>
+                                                    <div class="d-flex align-items-center">
+                                                        <span class="me-2">{{ lead.lead_score }}/100</span>
+                                                        <div class="progress" style="width: 100px;">
+                                                            <div class="progress-bar bg-{{ 'success' if lead.lead_score >= 80 else 'warning' if lead.lead_score >= 50 else 'danger' }}" 
+                                                                 style="width: {{ lead.lead_score }}%"></div>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Interest Level:</strong></td>
+                                                <td>
+                                                    <span class="badge bg-{{ 'success' if lead.interest_level == 'high' else 'warning' if lead.interest_level == 'medium' else 'secondary' }}">
+                                                        {{ lead.interest_level.title() }}
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Assigned To:</strong></td>
+                                                <td>
+                                                    {% if lead.assigned_rep %}
+                                                        {{ lead.assigned_rep.first_name }} {{ lead.assigned_rep.last_name }}
+                                                    {% else %}
+                                                        <span class="text-muted">Unassigned</span>
+                                                    {% endif %}
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                </div>
+                                
+                                {% if lead.address %}
+                                    <hr>
+                                    <h6>Address Information</h6>
+                                    <p>{{ lead.address }}{% if lead.city %}, {{ lead.city }}{% endif %}{% if lead.state %}, {{ lead.state }}{% endif %}{% if lead.zip_code %} {{ lead.zip_code }}{% endif %}</p>
+                                {% endif %}
+                                
+                                {% if lead.notes %}
+                                    <hr>
+                                    <h6>Notes</h6>
+                                    <p>{{ lead.notes }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Recent Interactions -->
+                        <div class="card dtf-card mb-4">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">Recent Interactions</h5>
+                                <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#addInteractionModal">
+                                    <i class="fas fa-plus"></i> Add Interaction
+                                </button>
+                            </div>
+                            <div class="card-body">
+                                {% if interactions %}
+                                    <div class="timeline">
+                                        {% for interaction in interactions[:5] %}
+                                            <div class="timeline-item mb-3">
+                                                <div class="d-flex">
+                                                    <div class="timeline-marker bg-primary me-3"></div>
+                                                    <div class="timeline-content flex-grow-1">
+                                                        <div class="d-flex justify-content-between align-items-start">
+                                                            <div>
+                                                                <h6 class="mb-1">{{ interaction.subject }}</h6>
+                                                                <p class="mb-1">{{ interaction.description[:200] }}{% if interaction.description|length > 200 %}...{% endif %}</p>
+                                                                <small class="text-muted">
+                                                                    <i class="fas fa-{{ 'phone' if interaction.interaction_type == 'call' else 'envelope' if interaction.interaction_type == 'email' else 'users' if interaction.interaction_type == 'meeting' else 'sticky-note' }}"></i>
+                                                                    {{ interaction.interaction_type.title() }} • 
+                                                                    {{ interaction.interaction_date.strftime('%Y-%m-%d %H:%M') }}
+                                                                    {% if interaction.user %}
+                                                                        • by {{ interaction.user.first_name }} {{ interaction.user.last_name }}
+                                                                    {% endif %}
+                                                                </small>
+                                                            </div>
+                                                            {% if interaction.outcome %}
+                                                                <span class="badge bg-{{ 'success' if interaction.outcome == 'successful' else 'warning' if interaction.outcome == 'follow_up_needed' else 'secondary' }}">
+                                                                    {{ interaction.outcome.replace('_', ' ').title() }}
+                                                                </span>
+                                                            {% endif %}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                    {% if interactions|length > 5 %}
+                                        <div class="text-center">
+                                            <a href="{{ url_for('crm_interactions') }}?lead={{ lead.id }}" class="btn btn-outline-primary btn-sm">
+                                                View All Interactions ({{ interactions|length }})
+                                            </a>
+                                        </div>
+                                    {% endif %}
+                                {% else %}
+                                    <p class="text-muted">No interactions recorded yet.</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sidebar -->
+                    <div class="col-lg-4">
+                        <!-- Quick Stats -->
+                        <div class="card dtf-card mb-4">
+                            <div class="card-header">
+                                <h5 class="mb-0">Quick Stats</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row g-3">
+                                    <div class="col-6">
+                                        <div class="text-center">
+                                            <div class="h4 text-primary">{{ interactions|length }}</div>
+                                            <div class="small text-muted">Interactions</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="text-center">
+                                            <div class="h4 text-success">{{ tasks|length }}</div>
+                                            <div class="small text-muted">Tasks</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="text-center">
+                                            <div class="h4 text-info">{{ deals|length }}</div>
+                                            <div class="small text-muted">Deals</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="text-center">
+                                            <div class="h4 text-warning">
+                                                {% if lead.estimated_budget %}${{ "{:,.0f}".format(lead.estimated_budget) }}{% else %}-{% endif %}
+                                            </div>
+                                            <div class="small text-muted">Est. Budget</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Pending Tasks -->
+                        <div class="card dtf-card mb-4">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">Pending Tasks</h5>
+                                <a href="{{ url_for('crm_add_task') }}?lead={{ lead.id }}" class="btn btn-sm btn-success">
+                                    <i class="fas fa-plus"></i> Add Task
+                                </a>
+                            </div>
+                            <div class="card-body">
+                                {% set pending_tasks = tasks|selectattr('status', 'ne', 'completed')|list %}
+                                {% if pending_tasks %}
+                                    {% for task in pending_tasks[:3] %}
+                                        <div class="mb-3 pb-2 {% if not loop.last %}border-bottom{% endif %}">
+                                            <div class="d-flex justify-content-between align-items-start">
+                                                <div>
+                                                    <div class="fw-bold small">{{ task.title }}</div>
+                                                    <div class="text-muted small">
+                                                        Due: {{ task.due_date.strftime('%m/%d %H:%M') }}
+                                                    </div>
+                                                </div>
+                                                <span class="badge bg-{{ 'danger' if task.priority == 'high' else 'warning' if task.priority == 'medium' else 'secondary' }}">
+                                                    {{ task.priority }}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                    {% if pending_tasks|length > 3 %}
+                                        <div class="text-center">
+                                            <a href="{{ url_for('crm_tasks') }}?lead={{ lead.id }}" class="btn btn-outline-success btn-sm">
+                                                View All Tasks ({{ pending_tasks|length }})
+                                            </a>
+                                        </div>
+                                    {% endif %}
+                                {% else %}
+                                    <p class="text-muted small">No pending tasks</p>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Related Deals -->
+                        {% if deals %}
+                            <div class="card dtf-card mb-4">
+                                <div class="card-header">
+                                    <h5 class="mb-0">Related Deals</h5>
+                                </div>
+                                <div class="card-body">
+                                    {% for deal in deals %}
+                                        <div class="mb-3 pb-2 {% if not loop.last %}border-bottom{% endif %}">
+                                            <div class="fw-bold small">{{ deal.deal_name }}</div>
+                                            <div class="text-muted small">
+                                                ${{ "{:,.0f}".format(deal.estimated_value) }} • {{ deal.probability }}%
+                                            </div>
+                                            <span class="badge bg-{{ 'success' if deal.stage == 'closed_won' else 'warning' if deal.stage == 'negotiation' else 'primary' }}">
+                                                {{ deal.stage.replace('_', ' ').title() }}
+                                            </span>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Add Interaction Modal (simplified version) -->
+    <div class="modal fade" id="addInteractionModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add Interaction</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-muted">Use the full CRM system to add detailed interactions.</p>
+                    <a href="{{ url_for('crm_interactions') }}" class="btn btn-primary">Go to Interactions</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

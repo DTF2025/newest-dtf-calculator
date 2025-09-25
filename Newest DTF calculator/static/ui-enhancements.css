@@ -1,0 +1,253 @@
+/* SIMPLIFIED UI ENHANCEMENTS - CLEAN AND READABLE */
+/* Minimal enhancements focused on usability and readability */
+
+/* Clean CSS Variables */
+:root {
+  --ui-primary: #3498db;
+  --ui-success: #27ae60;
+  --ui-warning: #f39c12;
+  --ui-danger: #e74c3c;
+  --ui-info: #17a2b8;
+  --ui-dark: #2c3e50;
+  --ui-light: #ecf0f1;
+  --ui-border: #5a6c7d;
+  --ui-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  --ui-shadow-hover: 0 4px 15px rgba(0, 0, 0, 0.25);
+}
+
+/* Remove all distracting background animations */
+body::before {
+  display: none !important;
+}
+
+/* Simplified card styling */
+.card {
+  background: rgba(52, 73, 94, 0.95) !important;
+  border: 1px solid var(--ui-border) !important;
+  border-radius: 8px !important;
+  box-shadow: var(--ui-shadow) !important;
+  transition: all 0.2s ease !important;
+  color: var(--ui-light) !important;
+}
+
+.card:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: var(--ui-shadow-hover) !important;
+  border-color: var(--ui-primary) !important;
+}
+
+/* Remove all complex card animations */
+.card::before, .card::after {
+  display: none !important;
+}
+
+/* Disable all floating and pulsing animations */
+@keyframes ui-float { display: none; }
+@keyframes ui-glow { display: none; }
+@keyframes ui-pulse { display: none; }
+@keyframes ui-bounce { display: none; }
+@keyframes ui-shake { display: none; }
+@keyframes ui-slide { display: none; }
+
+/* Clean typography for maximum readability */
+body, html {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important;
+  line-height: 1.6 !important;
+  color: var(--ui-light) !important;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  margin-bottom: 1rem !important;
+}
+
+p, span, div:not(.card):not(.btn) {
+  color: var(--ui-light) !important;
+}
+
+/* Clean button styling without distracting effects */
+.btn {
+  border-radius: 6px !important;
+  padding: 0.5rem 1rem !important;
+  font-weight: 500 !important;
+  transition: all 0.2s ease !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+
+.btn:focus {
+  box-shadow: 0 0 0 0.2rem rgba(52, 152, 219, 0.25) !important;
+}
+
+/* Form elements with better contrast */
+.form-control, .form-select, .form-check-input {
+  background: rgba(44, 62, 80, 0.8) !important;
+  border: 1px solid var(--ui-border) !important;
+  color: #ffffff !important;
+  border-radius: 6px !important;
+}
+
+.form-control:focus, .form-select:focus {
+  background: rgba(44, 62, 80, 0.9) !important;
+  border-color: var(--ui-primary) !important;
+  box-shadow: 0 0 0 0.2rem rgba(52, 152, 219, 0.25) !important;
+  color: #ffffff !important;
+}
+
+/* Clean table styling */
+.table {
+  background: transparent !important;
+  color: var(--ui-light) !important;
+}
+
+.table thead th {
+  background: rgba(44, 62, 80, 0.8) !important;
+  border-bottom: 2px solid var(--ui-border) !important;
+  color: #ffffff !important;
+}
+
+.table tbody td {
+  border-top: 1px solid var(--ui-border) !important;
+  color: var(--ui-light) !important;
+}
+
+/* Clean navigation */
+.navbar, .nav {
+  background: rgba(44, 62, 80, 0.95) !important;
+}
+
+.nav-link {
+  color: var(--ui-light) !important;
+  transition: color 0.2s ease !important;
+}
+
+.nav-link:hover, .nav-link.active {
+  color: #ffffff !important;
+}
+
+/* Alert improvements */
+.alert {
+  border-radius: 6px !important;
+  border-width: 1px !important;
+  font-weight: 500 !important;
+}
+
+/* Badge improvements */
+.badge {
+  font-weight: 500 !important;
+  padding: 0.4em 0.8em !important;
+  border-radius: 4px !important;
+}
+
+/* Progress bar improvements */
+.progress {
+  background: rgba(44, 62, 80, 0.5) !important;
+  border-radius: 4px !important;
+}
+
+/* Modal improvements */
+.modal-content {
+  background: rgba(52, 73, 94, 0.98) !important;
+  border: 1px solid var(--ui-border) !important;
+  border-radius: 8px !important;
+}
+
+/* Dropdown improvements */
+.dropdown-menu {
+  background: rgba(52, 73, 94, 0.95) !important;
+  border: 1px solid var(--ui-border) !important;
+  border-radius: 6px !important;
+}
+
+.dropdown-item {
+  color: var(--ui-light) !important;
+}
+
+.dropdown-item:hover {
+  background: rgba(52, 152, 219, 0.2) !important;
+  color: #ffffff !important;
+}
+
+/* Disable all complex hover effects and animations */
+.ui-enhanced-hover, .ui-glow-effect, .ui-bounce-effect {
+  transform: none !important;
+  animation: none !important;
+}
+
+/* Clean shadows without excessive glow */
+.shadow {
+  box-shadow: var(--ui-shadow) !important;
+}
+
+.shadow-lg {
+  box-shadow: var(--ui-shadow-hover) !important;
+}
+
+/* Remove any remaining complex animations */
+* {
+  animation-duration: 0.2s !important;
+}
+
+*[class*="ui-"]:not(.ui-simple):not(.ui-clean) {
+  animation: none !important;
+  transform: none !important;
+}
+
+/* Ensure text remains readable on all backgrounds */
+.bg-primary, .bg-success, .bg-warning, .bg-danger, .bg-info, .bg-dark {
+  color: #ffffff !important;
+}
+
+.bg-light, .bg-white {
+  color: #2c3e50 !important;
+}
+
+/* Clean list group styling */
+.list-group-item {
+  background: rgba(52, 73, 94, 0.5) !important;
+  border: 1px solid var(--ui-border) !important;
+  color: var(--ui-light) !important;
+}
+
+.list-group-item:hover {
+  background: rgba(52, 73, 94, 0.8) !important;
+}
+
+/* Ensure proper contrast for all text elements */
+.text-dark { color: var(--ui-light) !important; }
+.text-body { color: var(--ui-light) !important; }
+
+/* Clean accordion styling */
+.accordion-item {
+  background: rgba(52, 73, 94, 0.5) !important;
+  border: 1px solid var(--ui-border) !important;
+}
+
+.accordion-button {
+  background: rgba(52, 73, 94, 0.8) !important;
+  color: var(--ui-light) !important;
+}
+
+.accordion-button:not(.collapsed) {
+  background: rgba(52, 152, 219, 0.2) !important;
+  color: #ffffff !important;
+}
+
+/* Ensure tooltips and popovers are readable */
+.tooltip-inner, .popover-body {
+  background: rgba(44, 62, 80, 0.95) !important;
+  color: #ffffff !important;
+}
+
+/* Clean pagination styling */
+.pagination .page-link {
+  background: rgba(52, 73, 94, 0.8) !important;
+  border: 1px solid var(--ui-border) !important;
+  color: var(--ui-light) !important;
+}
+
+.pagination .page-link:hover {
+  background: rgba(52, 152, 219, 0.2) !important;
+  color: #ffffff !important;
+}

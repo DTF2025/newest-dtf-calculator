@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interaction History - DTF Designs</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='ui-dramatic-enhancements.css') }}" rel="stylesheet">
+</head>
+<body class="dtf-admin-body">
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar Navigation -->
+            <nav class="col-md-3 col-lg-2 d-md-block bg-dark sidebar collapse">
+                <div class="position-sticky pt-3">
+                    <div class="sidebar-brand">
+                        <h4 class="text-white">DTF CRM</h4>
+                        <p class="text-muted small">Customer Management System</p>
+                    </div>
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link text-light" href="{{ url_for('crm_dashboard') }}">
+                                <i class="fas fa-tachometer-alt"></i> CRM Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-light" href="{{ url_for('crm_leads') }}">
+                                <i class="fas fa-users"></i> Lead Management
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-light" href="{{ url_for('crm_deals') }}">
+                                <i class="fas fa-handshake"></i> Deal Pipeline
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-light" href="{{ url_for('crm_tasks') }}">
+                                <i class="fas fa-tasks"></i> Task Management
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white active" href="{{ url_for('crm_interactions') }}">
+                                <i class="fas fa-comments"></i> Interactions
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-light" href="{{ url_for('crm_analytics') }}">
+                                <i class="fas fa-chart-line"></i> CRM Analytics
+                            </a>
+                        </li>
+                        <hr class="text-light">
+                        <li class="nav-item">
+                            <a class="nav-link text-light" href="{{ url_for('admin_home') }}">
+                                <i class="fas fa-arrow-left"></i> Back to Admin
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+            <!-- Main Content -->
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                    <h1 class="h2 text-white">Interaction History</h1>
+                    <div class="btn-toolbar mb-2 mb-md-0">
+                        <div class="btn-group me-2">
+                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addInteractionModal">
+                                <i class="fas fa-plus"></i> Log Interaction
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Flash Messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <div class="alert-container">
+                            {% for category, message in messages %}
+                                <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+
+                <!-- Filters -->
+                <div class="card dtf-card mb-4">
+                    <div class="card-body">
+                        <form method="GET" class="row g-3">
+                            <div class="col-md-3">
+                                <label for="type" class="form-label">Interaction Type</label>
+                                <select name="type" id="type" class="form-select">
+                                    <option value="all" {{ 'selected' if interaction_type_filter == 'all' else '' }}>All Types</option>
+                                    <option value="call" {{ 'selected' if interaction_type_filter == 'call' else '' }}>Phone Call</option>
+                                    <option value="email" {{ 'selected' if interaction_type_filter == 'email' else '' }}>Email</option>
+                                    <option value="meeting" {{ 'selected' if interaction_type_filter == 'meeting' else '' }}>Meeting</option>
+                                    <option value="note" {{ 'selected' if interaction_type_filter == 'note' else '' }}>Note</option>
+                                    <option value="text" {{ 'selected' if interaction_type_filter == 'text' else '' }}>Text Message</option>
+                                    <option value="social" {{ 'selected' if interaction_type_filter == 'social' else '' }}>Social Media</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="user" class="form-label">User</label>
+                                <select name="user" id="user" class="form-select">
+                                    <option value="all" {{ 'selected' if user_filter == 'all' else '' }}>All Users</option>
+                                    {% for user in crm_users %}
+                                        <option value="{{ user.id }}" {{ 'selected' if user_filter == user.id|string else '' }}>
+                                            {{ user.first_name }} {{ user.last_name }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="search" class="form-label">Search</label>
+                                <div class="input-group">
+                                    <input type="text" name="search" id="search" class="form-control" 
+                                           placeholder="Subject, description, contact name...">
+                                    <button class="btn btn-outline-secondary" type="submit">
+                                        <i class="fas fa-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Interactions Timeline -->
+                <div class="card dtf-card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Communication Timeline ({{ interactions|length }})</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if interactions %}
+                            <div class="timeline">
+                                {% for interaction in interactions %}
+                                    <div class="timeline-item mb-4 pb-4 border-bottom">
+                                        <div class="d-flex">
+                                            <div class="timeline-marker bg-{{ 'primary' if interaction.interaction_type == 'call' else 'info' if interaction.interaction_type == 'email' else 'success' if interaction.interaction_type == 'meeting' else 'warning' if interaction.interaction_type == 'note' else 'secondary' }} me-3"></div>
+                                            <div class="timeline-content flex-grow-1">
+                                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                                    <div class="flex-grow-1">
+                                                        <h6 class="mb-1">
+                                                            <i class="fas fa-{{ 'phone' if interaction.interaction_type == 'call' else 'envelope' if interaction.interaction_type == 'email' else 'users' if interaction.interaction_type == 'meeting' else 'sticky-note' if interaction.interaction_type == 'note' else 'sms' if interaction.interaction_type == 'text' else 'share' }}"></i>
+                                                            {{ interaction.subject }}
+                                                        </h6>
+                                                        <div class="small text-muted mb-2">
+                                                            {{ interaction.interaction_type.title() }}
+                                                            {% if interaction.user %}
+                                                                • by {{ interaction.user.first_name }} {{ interaction.user.last_name }}
+                                                            {% endif %}
+                                                            • {{ interaction.interaction_date.strftime('%Y-%m-%d %H:%M') }}
+                                                            {% if interaction.duration_minutes %}
+                                                                • Duration: {{ interaction.duration_minutes }} min
+                                                            {% endif %}
+                                                        </div>
+                                                    </div>
+                                                    <div class="d-flex align-items-center">
+                                                        {% if interaction.outcome %}
+                                                            <span class="badge bg-{{ 'success' if interaction.outcome == 'successful' else 'warning' if interaction.outcome in ['follow_up_needed', 'scheduled_callback'] else 'info' if interaction.outcome == 'interested' else 'danger' if interaction.outcome == 'not_interested' else 'secondary' }} me-2">
+                                                                {{ interaction.outcome.replace('_', ' ').title() }}
+                                                            </span>
+                                                        {% endif %}
+                                                        {% if interaction.direction %}
+                                                            <span class="badge bg-outline-secondary">
+                                                                <i class="fas fa-arrow-{{ 'down' if interaction.direction == 'inbound' else 'up' }}"></i>
+                                                                {{ interaction.direction.title() }}
+                                                            </span>
+                                                        {% endif %}
+                                                    </div>
+                                                </div>
+                                                
+                                                <!-- Related Contact Info -->
+                                                <div class="mb-2">
+                                                    {% if interaction.customer %}
+                                                        <span class="badge bg-primary me-2">
+                                                            <i class="fas fa-user"></i> {{ interaction.customer.name }}
+                                                        </span>
+                                                    {% elif interaction.lead %}
+                                                        <span class="badge bg-info me-2">
+                                                            <i class="fas fa-user-plus"></i> {{ interaction.lead.first_name }} {{ interaction.lead.last_name }}
+                                                        </span>
+                                                    {% elif interaction.deal %}
+                                                        <span class="badge bg-success me-2">
+                                                            <i class="fas fa-handshake"></i> {{ interaction.deal.deal_name }}
+                                                        </span>
+                                                    {% endif %}
+                                                </div>
+                                                
+                                                <!-- Description -->
+                                                <div class="mb-2">
+                                                    <p class="mb-1">{{ interaction.description }}</p>
+                                                </div>
+                                                
+                                                <!-- Email Specific Details -->
+                                                {% if interaction.interaction_type == 'email' and interaction.email_subject %}
+                                                    <div class="mb-2">
+                                                        <strong>Email Subject:</strong> {{ interaction.email_subject }}
+                                                    </div>
+                                                {% endif %}
+                                                
+                                                <!-- Meeting Details -->
+                                                {% if interaction.interaction_type == 'meeting' %}
+                                                    {% if interaction.location %}
+                                                        <div class="small text-muted">
+                                                            <i class="fas fa-map-marker-alt"></i> {{ interaction.location }}
+                                                        </div>
+                                                    {% endif %}
+                                                    {% if interaction.attendees %}
+                                                        <div class="small text-muted">
+                                                            <i class="fas fa-users"></i> Attendees: {{ interaction.attendees }}
+                                                        </div>
+                                                    {% endif %}
+                                                {% endif %}
+                                                
+                                                <!-- Follow-up Info -->
+                                                {% if interaction.requires_follow_up %}
+                                                    <div class="alert alert-warning small mt-2 mb-2">
+                                                        <i class="fas fa-clock"></i> Follow-up required
+                                                        {% if interaction.follow_up_date %}
+                                                            by {{ interaction.follow_up_date.strftime('%Y-%m-%d %H:%M') }}
+                                                        {% endif %}
+                                                        {% if interaction.follow_up_notes %}
+                                                            <br><strong>Notes:</strong> {{ interaction.follow_up_notes }}
+                                                        {% endif %}
+                                                    </div>
+                                                {% endif %}
+                                                
+                                                <!-- Sentiment & Quality -->
+                                                <div class="d-flex justify-content-between align-items-center">
+                                                    <div class="small text-muted">
+                                                        {% if interaction.sentiment %}
+                                                            <span class="me-3">
+                                                                <i class="fas fa-face-{{ 'smile' if interaction.sentiment == 'positive' else 'meh' if interaction.sentiment == 'neutral' else 'frown' }}"></i>
+                                                                {{ interaction.sentiment.title() }}
+                                                            </span>
+                                                        {% endif %}
+                                                        {% if interaction.interaction_quality %}
+                                                            <span class="me-3">
+                                                                Quality: 
+                                                                {% for i in range(1, 6) %}
+                                                                    <i class="fas fa-star{{ '' if i <= interaction.interaction_quality else '-o' }}"></i>
+                                                                {% endfor %}
+                                                            </span>
+                                                        {% endif %}
+                                                    </div>
+                                                    <div class="btn-group btn-group-sm">
+                                                        <button class="btn btn-outline-primary" title="Edit">
+                                                            <i class="fas fa-edit"></i>
+                                                        </button>
+                                                        <button class="btn btn-outline-secondary" title="Reply/Follow-up">
+                                                            <i class="fas fa-reply"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="text-center py-5">
+                                <i class="fas fa-comments fa-3x text-muted mb-3"></i>
+                                <h4 class="text-muted">No interactions found</h4>
+                                <p class="text-muted">Start logging customer communications to build comprehensive interaction history.</p>
+                                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addInteractionModal">
+                                    <i class="fas fa-plus"></i> Log First Interaction
+                                </button>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Add Interaction Modal -->
+    <div class="modal fade" id="addInteractionModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Log New Interaction</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i>
+                        <strong>Coming Soon:</strong> Full interaction logging functionality will be available in the next update. 
+                        For now, you can manually add interactions through the database or use other CRM features.
+                    </div>
+                    <div class="text-center">
+                        <p class="text-muted">Key features that will be included:</p>
+                        <ul class="list-unstyled text-start">
+                            <li><i class="fas fa-check text-success"></i> Log calls, emails, meetings, and notes</li>
+                            <li><i class="fas fa-check text-success"></i> Link to customers, leads, and deals</li>
+                            <li><i class="fas fa-check text-success"></i> Set follow-up reminders</li>
+                            <li><i class="fas fa-check text-success"></i> Track interaction quality and sentiment</li>
+                            <li><i class="fas fa-check text-success"></i> Email integration and attachments</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <style>
+        .timeline-item {
+            position: relative;
+        }
+        
+        .timeline-marker {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            position: relative;
+            top: 6px;
+            flex-shrink: 0;
+        }
+        
+        .timeline-item:not(:last-child) .timeline-marker::after {
+            content: '';
+            position: absolute;
+            top: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 60px;
+            background-color: #e9ecef;
+        }
+    </style>
+</body>
+</html>

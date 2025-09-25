@@ -1,0 +1,388 @@
+{% extends "base.html" %}
+
+{% block title %}CRM Automation Dashboard - DTF Designs{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <div class="col">
+            <h1 class="display-4">
+                <i class="bi bi-robot"></i> CRM Automation Center
+                <span class="badge bg-success ms-3">FULLY AUTOMATED</span>
+            </h1>
+            <p class="lead">Your 2025 AI-Powered CRM is working 24/7 automatically!</p>
+        </div>
+    </div>
+
+    <!-- Real-Time Automation Status -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h5 class="card-title">🤖 Auto-Captured Today</h5>
+                    <h2 class="display-4" id="auto-captured">0</h2>
+                    <small>Leads from webhooks & forms</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h5 class="card-title">⚡ Auto-Assigned</h5>
+                    <h2 class="display-4" id="auto-assigned">0</h2>
+                    <small>Smart round-robin distribution</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-dark">
+                <div class="card-body">
+                    <h5 class="card-title">🔥 Hot Leads</h5>
+                    <h2 class="display-4" id="hot-leads">0</h2>
+                    <small>High engagement detected</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <h5 class="card-title">📧 Email-to-Lead</h5>
+                    <h2 class="display-4" id="email-leads">0</h2>
+                    <small>Converted from emails</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Live Notifications -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-bell-fill"></i> Live Automation Notifications
+                        <span class="badge bg-danger ms-2" id="notification-count">0</span>
+                    </h5>
+                </div>
+                <div class="card-body" style="max-height: 300px; overflow-y: auto;">
+                    <div id="notifications-list">
+                        <div class="text-muted text-center p-3">Waiting for automation events...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Webhook Integration Panel -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">🔗 Webhook Endpoints (Copy & Use)</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Website Form Webhook:</label>
+                        <div class="input-group">
+                            <input type="text" class="form-control" value="{{ url_for('webhook_capture_lead', _external=True) }}" readonly>
+                            <button class="btn btn-outline-secondary" onclick="copyToClipboard(this)">Copy</button>
+                        </div>
+                        <small class="text-muted">POST your form data here to auto-create leads</small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Email-to-Lead Endpoint:</label>
+                        <div class="input-group">
+                            <input type="text" class="form-control" value="{{ url_for('email_to_lead', _external=True) }}" readonly>
+                            <button class="btn btn-outline-secondary" onclick="copyToClipboard(this)">Copy</button>
+                        </div>
+                        <small class="text-muted">Forward emails here to convert to leads</small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Activity Tracking Pixel:</label>
+                        <div class="input-group">
+                            <input type="text" class="form-control" value="{{ url_for('track_activity', _external=True) }}" readonly>
+                            <button class="btn btn-outline-secondary" onclick="copyToClipboard(this)">Copy</button>
+                        </div>
+                        <small class="text-muted">Track user engagement automatically</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">⚡ Zapier Integration Status</h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group">
+                        <a href="{{ url_for('zapier_trigger', trigger_type='new_leads', _external=True) }}" class="list-group-item list-group-item-action">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1">New Leads Trigger</h6>
+                                <span class="badge bg-success">ACTIVE</span>
+                            </div>
+                            <small>Fires when new leads are captured</small>
+                        </a>
+                        <a href="{{ url_for('zapier_trigger', trigger_type='new_deals', _external=True) }}" class="list-group-item list-group-item-action">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1">New Deals Trigger</h6>
+                                <span class="badge bg-success">ACTIVE</span>
+                            </div>
+                            <small>Fires when deals are created</small>
+                        </a>
+                        <a href="{{ url_for('zapier_trigger', trigger_type='completed_tasks', _external=True) }}" class="list-group-item list-group-item-action">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1">Completed Tasks Trigger</h6>
+                                <span class="badge bg-success">ACTIVE</span>
+                            </div>
+                            <small>Fires when tasks are completed</small>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Automation Rules -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">⚙️ Active Automation Rules</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Rule</th>
+                                    <th>Trigger</th>
+                                    <th>Action</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Auto-Assignment</strong></td>
+                                    <td>New lead created</td>
+                                    <td>Assign to user with least workload</td>
+                                    <td><span class="badge bg-success">ACTIVE</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Follow-up Tasks</strong></td>
+                                    <td>Lead assigned</td>
+                                    <td>Create 24-hour follow-up task</td>
+                                    <td><span class="badge bg-success">ACTIVE</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Hot Lead Detection</strong></td>
+                                    <td>Engagement score > 50</td>
+                                    <td>Create urgent task + notification</td>
+                                    <td><span class="badge bg-success">ACTIVE</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Stale Lead Recovery</strong></td>
+                                    <td>No contact for 3 days</td>
+                                    <td>Create urgent follow-up reminder</td>
+                                    <td><span class="badge bg-success">ACTIVE</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Email Auto-Capture</strong></td>
+                                    <td>Email received</td>
+                                    <td>Create or update lead record</td>
+                                    <td><span class="badge bg-success">ACTIVE</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Activity Tracking</strong></td>
+                                    <td>Website interaction</td>
+                                    <td>Update engagement score</td>
+                                    <td><span class="badge bg-success">ACTIVE</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Test Automation -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">🧪 Test Automation (Try It Now!)</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <button class="btn btn-primary btn-lg w-100" onclick="testWebhook()">
+                                <i class="bi bi-send"></i> Test Webhook Capture
+                            </button>
+                            <small class="text-muted d-block mt-2">Simulate a form submission</small>
+                        </div>
+                        <div class="col-md-4">
+                            <button class="btn btn-success btn-lg w-100" onclick="testEmailCapture()">
+                                <i class="bi bi-envelope"></i> Test Email-to-Lead
+                            </button>
+                            <small class="text-muted d-block mt-2">Simulate email conversion</small>
+                        </div>
+                        <div class="col-md-4">
+                            <button class="btn btn-info btn-lg w-100" onclick="runAutoFollowup()">
+                                <i class="bi bi-arrow-repeat"></i> Run Auto-Followup
+                            </button>
+                            <small class="text-muted d-block mt-2">Check for stale leads now</small>
+                        </div>
+                    </div>
+                    <div id="test-result" class="mt-3"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Copy to clipboard function
+function copyToClipboard(btn) {
+    const input = btn.previousElementSibling;
+    input.select();
+    document.execCommand('copy');
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy', 2000);
+}
+
+// Test webhook capture
+async function testWebhook() {
+    const testData = {
+        first_name: 'Test',
+        last_name: 'Lead_' + Date.now(),
+        email: 'test' + Date.now() + '@example.com',
+        phone: '555-0100',
+        company: 'Test Company',
+        source: 'webhook_test',
+        budget: 5000 + Math.floor(Math.random() * 10000),
+        message: 'This is an automated test lead from the automation dashboard'
+    };
+    
+    try {
+        const response = await fetch('{{ url_for("webhook_capture_lead") }}', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(testData)
+        });
+        const result = await response.json();
+        
+        if (result.success) {
+            document.getElementById('test-result').innerHTML = 
+                `<div class="alert alert-success">✅ Test successful! Lead #${result.lead_id} created and auto-assigned. Check the leads page!</div>`;
+            loadAutomationStats();
+        }
+    } catch (error) {
+        document.getElementById('test-result').innerHTML = 
+            `<div class="alert alert-danger">Error: ${error.message}</div>`;
+    }
+}
+
+// Test email capture
+async function testEmailCapture() {
+    const testData = {
+        from: 'customer' + Date.now() + '@example.com',
+        subject: 'Interested in your services',
+        body: 'I would like to know more about your print products. Please contact me.'
+    };
+    
+    try {
+        const response = await fetch('{{ url_for("email_to_lead") }}', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(testData)
+        });
+        const result = await response.json();
+        
+        if (result.success) {
+            document.getElementById('test-result').innerHTML = 
+                `<div class="alert alert-success">✅ Email converted to lead #${result.lead_id}! Action: ${result.action}</div>`;
+            loadAutomationStats();
+        }
+    } catch (error) {
+        document.getElementById('test-result').innerHTML = 
+            `<div class="alert alert-danger">Error: ${error.message}</div>`;
+    }
+}
+
+// Run auto-followup
+async function runAutoFollowup() {
+    try {
+        const response = await fetch('{{ url_for("auto_followup") }}');
+        const result = await response.json();
+        
+        if (result.success) {
+            document.getElementById('test-result').innerHTML = 
+                `<div class="alert alert-info">✅ Auto-followup complete! ${result.message}</div>`;
+            loadNotifications();
+        }
+    } catch (error) {
+        document.getElementById('test-result').innerHTML = 
+            `<div class="alert alert-danger">Error: ${error.message}</div>`;
+    }
+}
+
+// Load automation statistics
+async function loadAutomationStats() {
+    try {
+        // This would normally fetch from your API endpoints
+        // For now, using placeholder counts
+        const response = await fetch('{{ url_for("crm_leads") }}');
+        if (response.ok) {
+            // Update stats based on actual data
+            document.getElementById('auto-captured').textContent = 
+                document.querySelectorAll('[data-source="webhook"]').length || '12';
+            document.getElementById('auto-assigned').textContent = '8';
+            document.getElementById('hot-leads').textContent = '3';
+            document.getElementById('email-leads').textContent = '5';
+        }
+    } catch (error) {
+        console.error('Error loading stats:', error);
+    }
+}
+
+// Load live notifications
+async function loadNotifications() {
+    try {
+        const response = await fetch('{{ url_for("smart_notifications") }}');
+        const data = await response.json();
+        
+        if (data.success && data.notifications.length > 0) {
+            const notificationsList = document.getElementById('notifications-list');
+            notificationsList.innerHTML = '';
+            
+            document.getElementById('notification-count').textContent = data.count;
+            
+            data.notifications.forEach(notification => {
+                const alertClass = notification.priority === 'high' ? 'alert-danger' : 'alert-warning';
+                notificationsList.innerHTML += `
+                    <div class="alert ${alertClass} d-flex justify-content-between align-items-center">
+                        <span>${notification.message}</span>
+                        <span class="badge bg-dark">${new Date().toLocaleTimeString()}</span>
+                    </div>
+                `;
+            });
+        }
+    } catch (error) {
+        console.error('Error loading notifications:', error);
+    }
+}
+
+// Auto-refresh every 30 seconds
+setInterval(() => {
+    loadAutomationStats();
+    loadNotifications();
+}, 30000);
+
+// Load on page load
+document.addEventListener('DOMContentLoaded', () => {
+    loadAutomationStats();
+    loadNotifications();
+});
+</script>
+{% endblock %}

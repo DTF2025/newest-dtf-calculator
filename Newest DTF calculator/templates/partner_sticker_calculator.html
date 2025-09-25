@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>💼 Partner Sticker Calculator - DTF Designs</title>
+    <link href="https://cdn.replit.com/agent/bootstrap-agent-dark-theme.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='ui-enhancements.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='ui-dramatic-enhancements.css') }}">
+    <style>
+        body {
+            background: linear-gradient(135deg, #2c2c2c 0%, #1a1a1a 100%);
+            color: white;
+            min-height: 100vh;
+        }
+        .hero-section {
+            background: linear-gradient(135deg, #000000 0%, #333333 100%);
+            padding: 3rem 0;
+            border-bottom: 3px solid #666666;
+        }
+        .calculator-card {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+        .discount-badge {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            animation: sparkle 3s infinite;
+        }
+        @keyframes sparkle {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.1) rotate(5deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero Section -->
+    <div class="hero-section text-center text-white">
+        <div class="container">
+            <img src="{{ url_for('static', filename='images/dtf-logo.png') }}" alt="DTF Designs Logo" class="img-fluid mb-3" style="max-width: 300px; height: auto;">
+            <h1 class="display-5 fw-bold mb-3">💼 Partner Sticker Calculator</h1>
+            <div class="badge discount-badge fs-6 px-3 py-2 mb-3">🎉 20% Partner Discount Applied! 🎉</div>
+            <p class="lead mb-4">Exclusive wholesale pricing for stickers</p>
+            <div class="d-flex justify-content-center gap-3">
+                <a href="{{ url_for('partner_hub') }}" class="btn btn-outline-light"><i class="fas fa-arrow-left"></i> Back to Portal</a>
+                <a href="{{ url_for('partner_logout') }}" class="btn btn-danger"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Calculator Form -->
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card calculator-card">
+                    <div class="card-body">
+                        <h4 class="card-title text-warning mb-4">
+                            <i class="fas fa-tags me-2"></i>Partner Sticker Calculator
+                        </h4>
+                        
+                        {% if error %}
+                        <div class="alert alert-danger" role="alert">
+                            <i class="fas fa-exclamation-triangle me-2"></i>{{ error }}
+                        </div>
+                        {% endif %}
+                        
+                        <form method="POST" enctype="multipart/form-data">
+                            <!-- Customer Information Section -->
+                            <div class="card mb-4">
+                                <div class="card-header bg-primary text-white">
+                                    <h6 class="mb-0"><i class="fas fa-user me-2"></i>Customer Information</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label for="customer_name" class="form-label">Customer Name *</label>
+                                            <input type="text" name="customer_name" id="customer_name" class="form-control" 
+                                                   value="{{ form_data.get('customer_name', '') }}" required 
+                                                   placeholder="Enter customer's full name">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="customer_email" class="form-label">Customer Email *</label>
+                                            <input type="email" name="customer_email" id="customer_email" class="form-control" 
+                                                   value="{{ form_data.get('customer_email', '') }}" required 
+                                                   placeholder="customer@email.com">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="customer_phone" class="form-label">Customer Phone</label>
+                                            <input type="tel" name="customer_phone" id="customer_phone" class="form-control" 
+                                                   value="{{ form_data.get('customer_phone', '') }}" 
+                                                   placeholder="(555) 123-4567">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="customer_company" class="form-label">Company Name</label>
+                                            <input type="text" name="customer_company" id="customer_company" class="form-control" 
+                                                   value="{{ form_data.get('customer_company', '') }}" 
+                                                   placeholder="Customer's company name">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Product Specifications -->
+                            <div class="card mb-4">
+                                <div class="card-header bg-warning text-dark">
+                                    <h6 class="mb-0"><i class="fas fa-tags me-2"></i>Sticker Specifications</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <label for="material_id" class="form-label">Material</label>
+                                    <select name="material_id" id="material_id" class="form-select" required>
+                                        <option value="">Select Material</option>
+                                        {% if sticker_materials %}
+                                        {% for material in sticker_materials %}
+                                        <option value="{{ material.id }}" 
+                                                data-multiplier="{{ material.price_multiplier }}"
+                                                {% if form_data.get('material_id') == material.id|string %}selected{% endif %}>
+                                            {{ material.name }}
+                                        </option>
+                                        {% endfor %}
+                                        {% endif %}
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="shape_id" class="form-label">Shape</label>
+                                    <select name="shape_id" id="shape_id" class="form-select" required>
+                                        <option value="">Select Shape</option>
+                                        {% if sticker_shapes %}
+                                        {% for shape in sticker_shapes %}
+                                        <option value="{{ shape.id }}" 
+                                                data-multiplier="{{ shape.price_multiplier }}"
+                                                {% if form_data.get('shape_id') == shape.id|string %}selected{% endif %}>
+                                            {{ shape.name }}
+                                        </option>
+                                        {% endfor %}
+                                        {% endif %}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <label for="finish_id" class="form-label">Finish</label>
+                                    <select name="finish_id" id="finish_id" class="form-select" required>
+                                        <option value="">Select Finish</option>
+                                        {% if sticker_finishes %}
+                                        {% for finish in sticker_finishes %}
+                                        <option value="{{ finish.id }}" 
+                                                data-multiplier="{{ finish.price_multiplier }}"
+                                                {% if form_data.get('finish_id') == finish.id|string %}selected{% endif %}>
+                                            {{ finish.name }}
+                                        </option>
+                                        {% endfor %}
+                                        {% endif %}
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="size_id" class="form-label">Size</label>
+                                    <select name="size_id" id="size_id" class="form-select" required onchange="toggleCustomSize(); updateStickerPricing();">
+                                        <option value="">Select Size</option>
+                                        {% if sticker_sizes %}
+                                        {% for size in sticker_sizes %}
+                                        <option value="{% if size.is_custom %}custom{% else %}{{ size.id }}{% endif %}"
+                                                {% if form_data.get('size_id') == size.id|string or (form_data.get('size_id') == 'custom' and size.is_custom) %}selected{% endif %}>
+                                            {% if size.is_custom %}
+                                                Custom Size...
+                                            {% else %}
+                                                {{ size.width_inches|int }}"×{{ size.height_inches|int }}"
+                                            {% endif %}
+                                        </option>
+                                        {% endfor %}
+                                        {% endif %}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div id="customSizeSection" style="display: none;" class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <label for="custom_width" class="form-label">Width (inches)</label>
+                                    <input type="number" step="0.1" min="0.5" max="12" name="custom_width" id="custom_width" 
+                                           value="{{ form_data.get('custom_width', '') }}" class="form-control" placeholder="Width">
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="custom_height" class="form-label">Height (inches)</label>
+                                    <input type="number" step="0.1" min="0.5" max="12" name="custom_height" id="custom_height" 
+                                           value="{{ form_data.get('custom_height', '') }}" class="form-control" placeholder="Height">
+                                </div>
+                            </div>
+                            
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-4">
+                                    <label for="qty" class="form-label">Quantity</label>
+                                    <select name="qty" id="qty" class="form-select" required>
+                                    <option value="">Choose Your Quantity...</option>
+                                    <!-- NO STATIC PRICING DATA - LOADED DYNAMICALLY ONLY -->
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Partner Contact Information Section -->
+                            <div class="card mb-4 border-warning">
+                                <div class="card-header bg-warning text-dark">
+                                    <h6 class="mb-0"><i class="fas fa-user-tie me-2"></i>Partner Information & Quote Details</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label for="customer_name" class="form-label">Partner Name</label>
+                                            <input type="text" name="customer_name" class="form-control" value="{{ form_data.get('customer_name', '') }}" placeholder="Your name" required>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="customer_email" class="form-label">Partner Email</label>
+                                            <input type="email" name="customer_email" class="form-control" value="{{ form_data.get('customer_email', '') }}" placeholder="your@email.com" required>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="customer_phone" class="form-label">Phone (Optional)</label>
+                                            <input type="tel" name="customer_phone" class="form-control" value="{{ form_data.get('customer_phone', '') }}" placeholder="(555) 123-4567">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="customer_company" class="form-label">Company Name</label>
+                                            <input type="text" name="customer_company" class="form-control" value="{{ form_data.get('customer_company', '') }}" placeholder="Your business name">
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- File Upload Section -->
+                                    <div class="mb-3 mt-3">
+                                        <label for="artwork_files" class="form-label"><i class="fas fa-upload me-2"></i>Upload Artwork Files</label>
+                                        <input type="file" class="form-control" name="artwork_files" id="artwork_files" 
+                                               accept=".jpg,.jpeg,.png,.gif,.pdf,.svg,.ai,.eps,.psd,.tiff,.bmp" 
+                                               multiple>
+                                        <div class="form-text">
+                                            <i class="fas fa-info-circle me-1"></i>
+                                            Upload your artwork files (JPG, PNG, PDF, AI, SVG, etc.). Multiple files allowed. Max 10MB per file.
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="form-check mt-3">
+                                        <input class="form-check-input" type="checkbox" name="save_quote" id="save_quote" value="yes" checked>
+                                        <label class="form-check-label" for="save_quote">
+                                            <strong>Save partner quote and send email notification</strong>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-danger btn-lg">
+                                    <i class="fas fa-calculator me-2"></i>Get Partner Quote
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results Section -->
+    {% if result %}
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card calculator-card">
+                    <div class="card-body">
+                        <h4 class="card-title text-success mb-4">
+                            <i class="fas fa-handshake me-2"></i>💼 Your Partner Quote
+                        </h4>
+                        
+                        <div class="table-responsive">
+                            <table class="table table-dark table-striped">
+                                <tbody>
+                                    {% if result.original_cost and result.savings %}
+                                    <!-- Partner pricing breakdown -->
+                                    <tr>
+                                        <td>Customer Price</td>
+                                        <td class="text-end text-muted"><s>${{ "%.2f"|format(result.original_cost) }}</s></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Partner Discount ({{ result.partner_discount }}%)</td>
+                                        <td class="text-end text-success">-${{ "%.2f"|format(result.savings) }}</td>
+                                    </tr>
+                                    <tr class="table-success">
+                                        <td><strong>🎉 Your Partner Price</strong></td>
+                                        <td class="text-end"><strong>${{ "%.2f"|format(result.total_cost) }}</strong></td>
+                                    </tr>
+                                    <tr>
+                                        <td><small class="text-muted">💡 Suggested Retail Price</small></td>
+                                        <td class="text-end"><small class="text-info">${{ "%.2f"|format(result.suggested_retail) }}</small></td>
+                                    </tr>
+                                    {% else %}
+                                    <!-- Fallback display -->
+                                    <tr class="table-success">
+                                        <td><strong>🎉 Your Partner Price</strong></td>
+                                        <td class="text-end"><strong>${{ result['totals']['quoted_price'] }}</strong></td>
+                                    </tr>
+                                    {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <div class="alert alert-info mt-3" role="alert">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <small>This partner pricing is exclusive to your account. Final pricing subject to artwork review.</small>
+                        </div>
+                        
+                        <!-- Order Submission Section -->
+                        <div class="card border-warning mt-4">
+                            <div class="card-header bg-warning text-dark">
+                                <h6 class="mb-0"><i class="fas fa-paper-plane me-2"></i>📋 Submit Order for Review</h6>
+                            </div>
+                            <div class="card-body">
+                                <p class="mb-3">Ready to proceed? Submit this quote as an order for detailed review and production scheduling.</p>
+                                <form method="POST" action="{{ url_for('partner_submit_order') }}" enctype="multipart/form-data">
+                                    <input type="hidden" name="calculator_type" value="sticker">
+                                    <input type="hidden" name="quote_data" value='{{ result | tojson }}'>
+                                    <input type="hidden" name="form_data" value='{{ form_data.to_dict() | tojson }}'>
+                                    
+                                    <!-- Include temp file information -->
+                                    {% if temp_files %}
+                                        {% for file in temp_files %}
+                                            <input type="hidden" name="temp_files" value='{{ file | tojson }}'>
+                                        {% endfor %}
+                                    {% endif %}
+                                    
+                                    <!-- Show uploaded files if any -->
+                                    {% if temp_files %}
+                                        <div class="mb-3">
+                                            <h6 class="text-success">📎 Uploaded Files ({{ temp_files|length }}):</h6>
+                                            <div class="small text-muted">
+                                                {% for file in temp_files %}
+                                                    <div>✓ {{ file.original_name }}</div>
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+                                    {% endif %}
+                                    
+                                    <div class="mb-3">
+                                        <label for="order_notes" class="form-label">Additional Order Notes (Optional)</label>
+                                        <textarea name="order_notes" id="order_notes" class="form-control" rows="3" 
+                                                  placeholder="Any special requirements, deadlines, or instructions for this order..."></textarea>
+                                    </div>
+                                    
+                                    <div class="d-grid">
+                                        <button type="submit" class="btn btn-warning btn-lg">
+                                            <i class="fas fa-paper-plane me-2"></i>Submit Order for Review
+                                        </button>
+                                    </div>
+                                </form>
+                                
+                                <div class="alert alert-info mt-3 mb-0">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    <small>After submission, you'll receive a detailed order confirmation and production timeline via email.</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function toggleCustomSize() {
+            const sizeSelect = document.getElementById('size_id');
+            const customSizeSection = document.getElementById('customSizeSection');
+            
+            if (sizeSelect && customSizeSection) {
+                if (sizeSelect.value === 'custom') {
+                    customSizeSection.style.display = 'block';
+                } else {
+                    customSizeSection.style.display = 'none';
+                }
+            }
+        }
+
+        async function updateStickerPricing(preserveSelection = false) {
+            const sizeSelect = document.getElementById('size_id');
+            const qtySelect = document.getElementById('qty');
+            
+            console.log('updateStickerPricing called!');
+            console.log('sizeSelect value:', sizeSelect?.value);
+            
+            if (!sizeSelect || !qtySelect || !sizeSelect.value || sizeSelect.value === 'custom') {
+                console.log('Early return - missing elements or custom size');
+                return;
+            }
+            
+            try {
+                const selectedOption = sizeSelect.options[sizeSelect.selectedIndex];
+                if (!selectedOption) return;
+                
+                // Use the size_id value directly as the API key (no need to parse text)
+                const sizeKey = sizeSelect.value;
+                console.log(`Using size ID: ${sizeKey}`);
+                
+                const response = await fetch(`/api/sticker-pricing/${sizeKey}?_=${Date.now()}`, {
+                    headers: { 'Cache-Control': 'no-cache' }
+                });
+                
+                const data = await response.json();
+                if (data.success && data.pricing) {
+                    // Remember selected quantity to preserve it
+                    const selectedQty = "{{ form_data.get('qty', '') }}";
+                    
+                    qtySelect.innerHTML = '<option value="">Select Quantity</option>';
+                    
+                    data.pricing.forEach(tier => {
+                        const option = document.createElement('option');
+                        option.value = tier.quantity;
+                        option.textContent = tier.display;
+                        qtySelect.appendChild(option);
+                        console.log('Added option:', tier.display);
+                    });
+                    
+                    // Preserve selected quantity AFTER all options are added
+                    if (preserveSelection) {
+                        const selectedQty = "{{ form_data.get('qty', '') }}";
+                        if (selectedQty && qtySelect) {
+                            qtySelect.value = selectedQty;
+                            console.log('Preserved quantity selection:', selectedQty);
+                        }
+                    }
+                    
+                    console.log(`Updated pricing for ${sizeKey} size`);
+                } else {
+                    console.error('Failed to load pricing:', data.error);
+                    qtySelect.innerHTML = '<option value="">Error loading quantities</option>';
+                }
+            } catch (error) {
+                console.error('Error fetching pricing:', error);
+            }
+        }
+
+        // Initialize on page load - NO STATIC PRICING EVER
+        document.addEventListener('DOMContentLoaded', function() {
+            toggleCustomSize();
+            console.log('PARTNER STICKER CALCULATOR LOADED - NO STATIC PRICES');
+            
+            // Restore quantities if size is already selected
+            const sizeSelect = document.getElementById('size_id');
+            if (sizeSelect && sizeSelect.value) {
+                updateStickerPricing(true); // Pass true to preserve selection
+            }
+        });
+    </script>
+<script src="{{ url_for('static', filename='ui-interactions.js') }}"></script>
+</body>
+</html>

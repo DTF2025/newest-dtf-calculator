@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DTF Designs - Inventory Transactions</title>
+    <link href="https://cdn.replit.com/agent/bootstrap-agent-dark-theme.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='ui-enhancements.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='ui-dramatic-enhancements.css') }}">
+</head>
+<body>
+    <nav class="navbar navbar-dark bg-dark mb-4">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{{ url_for('admin_home') }}">
+                <i class="fas fa-tachometer-alt me-2"></i>DTF Designs Admin
+            </a>
+            <div>
+                <a href="{{ url_for('admin_home') }}" class="btn btn-outline-light me-2">
+                    <i class="fas fa-home"></i> Dashboard
+                </a>
+                <a href="{{ url_for('admin_logout') }}" class="btn btn-outline-danger">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+        </div>
+    </nav>
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>📊 Inventory Transaction History</h2>
+                <a href="{{ url_for('admin_inventory') }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Inventory
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Transaction History</h5>
+                </div>
+                <div class="card-body">
+                    {% if transactions.items %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Date/Time</th>
+                                    <th>Item</th>
+                                    <th>Type</th>
+                                    <th>Quantity</th>
+                                    <th>Stock After</th>
+                                    <th>Reference</th>
+                                    <th>By</th>
+                                    <th>Notes</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for transaction in transactions.items %}
+                                <tr>
+                                    <td>{{ transaction.created_at|eastern_time('%m/%d/%Y %I:%M %p') }}</td>
+                                    <td>
+                                        <strong>{{ transaction.item.name }}</strong>
+                                        <br><small class="text-muted">{{ transaction.item.category|title }}</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge {% if transaction.transaction_type == 'purchase' %}bg-success{% elif transaction.transaction_type == 'usage' %}bg-primary{% elif transaction.transaction_type == 'adjustment' %}bg-warning{% elif transaction.transaction_type == 'waste' %}bg-danger{% else %}bg-secondary{% endif %}">
+                                            {{ transaction.transaction_type|title }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="{% if transaction.quantity < 0 %}text-danger{% else %}text-success{% endif %}">
+                                            {% if transaction.quantity > 0 %}+{% endif %}{{ transaction.quantity }} {{ transaction.item.unit }}
+                                        </span>
+                                    </td>
+                                    <td>{{ transaction.stock_after or 'N/A' }} {{ transaction.item.unit }}</td>
+                                    <td>
+                                        {% if transaction.reference_type and transaction.reference_id %}
+                                        <span class="badge bg-info">{{ transaction.reference_type|title }}</span>
+                                        <br><small>{{ transaction.reference_id }}</small>
+                                        {% else %}
+                                        <span class="text-muted">Manual</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ transaction.created_by or 'System' }}</td>
+                                    <td>
+                                        {% if transaction.notes %}
+                                        <small>{{ transaction.notes }}</small>
+                                        {% else %}
+                                        <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination -->
+                    {% if transactions.pages > 1 %}
+                    <nav aria-label="Transaction pagination">
+                        <ul class="pagination justify-content-center">
+                            {% if transactions.has_prev %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('admin_inventory_transactions', page=transactions.prev_num) }}">Previous</a>
+                            </li>
+                            {% endif %}
+
+                            {% for page_num in transactions.iter_pages() %}
+                                {% if page_num %}
+                                    {% if page_num != transactions.page %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="{{ url_for('admin_inventory_transactions', page=page_num) }}">{{ page_num }}</a>
+                                    </li>
+                                    {% else %}
+                                    <li class="page-item active">
+                                        <span class="page-link">{{ page_num }}</span>
+                                    </li>
+                                    {% endif %}
+                                {% else %}
+                                <li class="page-item disabled">
+                                    <span class="page-link">...</span>
+                                </li>
+                                {% endif %}
+                            {% endfor %}
+
+                            {% if transactions.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('admin_inventory_transactions', page=transactions.next_num) }}">Next</a>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                    {% endif %}
+
+                    {% else %}
+                    <div class="alert alert-info text-center">
+                        <i class="fas fa-info-circle fa-2x mb-3"></i>
+                        <h5>No Transactions Yet</h5>
+                        <p class="mb-0">Inventory transactions will appear here as you use the system.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='ui-interactions.js') }}"></script>
+</body>
+</html>

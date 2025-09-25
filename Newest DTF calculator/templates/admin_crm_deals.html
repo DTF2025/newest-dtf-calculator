@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deal Pipeline - DTF Designs</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='ui-dramatic-enhancements.css') }}" rel="stylesheet">
+</head>
+<body class="dtf-admin-body">
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar Navigation -->
+            <nav class="col-md-3 col-lg-2 d-md-block bg-dark sidebar collapse">
+                <div class="position-sticky pt-3">
+                    <div class="sidebar-brand">
+                        <h4 class="text-white">DTF CRM</h4>
+                        <p class="text-muted small">Customer Management System</p>
+                    </div>
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link text-light" href="{{ url_for('crm_dashboard') }}">
+                                <i class="fas fa-tachometer-alt"></i> CRM Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-light" href="{{ url_for('crm_leads') }}">
+                                <i class="fas fa-users"></i> Lead Management
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white active" href="{{ url_for('crm_deals') }}">
+                                <i class="fas fa-handshake"></i> Deal Pipeline
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-light" href="{{ url_for('crm_tasks') }}">
+                                <i class="fas fa-tasks"></i> Task Management
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-light" href="{{ url_for('crm_interactions') }}">
+                                <i class="fas fa-comments"></i> Interactions
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-light" href="{{ url_for('crm_analytics') }}">
+                                <i class="fas fa-chart-line"></i> CRM Analytics
+                            </a>
+                        </li>
+                        <hr class="text-light">
+                        <li class="nav-item">
+                            <a class="nav-link text-light" href="{{ url_for('admin_home') }}">
+                                <i class="fas fa-arrow-left"></i> Back to Admin
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+            <!-- Main Content -->
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                    <h1 class="h2 text-white">Deal Pipeline</h1>
+                    <div class="btn-toolbar mb-2 mb-md-0">
+                        <div class="btn-group me-2">
+                            <a href="{{ url_for('crm_add_deal') }}" class="btn btn-success">
+                                <i class="fas fa-plus"></i> Add New Deal
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Flash Messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <div class="alert-container">
+                            {% for category, message in messages %}
+                                <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+
+                <!-- Pipeline Stats -->
+                <div class="row mb-4">
+                    <div class="col-lg-2 col-md-4 mb-3">
+                        <div class="card dtf-card text-center">
+                            <div class="card-body">
+                                <div class="h5 text-primary">{{ pipeline_stats.prospecting.count }}</div>
+                                <div class="small text-muted">Prospecting</div>
+                                <div class="small">${{ "{:,.0f}".format(pipeline_stats.prospecting.value) }}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-2 col-md-4 mb-3">
+                        <div class="card dtf-card text-center">
+                            <div class="card-body">
+                                <div class="h5 text-info">{{ pipeline_stats.qualification.count }}</div>
+                                <div class="small text-muted">Qualification</div>
+                                <div class="small">${{ "{:,.0f}".format(pipeline_stats.qualification.value) }}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-2 col-md-4 mb-3">
+                        <div class="card dtf-card text-center">
+                            <div class="card-body">
+                                <div class="h5 text-warning">{{ pipeline_stats.needs_analysis.count }}</div>
+                                <div class="small text-muted">Analysis</div>
+                                <div class="small">${{ "{:,.0f}".format(pipeline_stats.needs_analysis.value) }}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-2 col-md-4 mb-3">
+                        <div class="card dtf-card text-center">
+                            <div class="card-body">
+                                <div class="h5 text-secondary">{{ pipeline_stats.proposal.count }}</div>
+                                <div class="small text-muted">Proposal</div>
+                                <div class="small">${{ "{:,.0f}".format(pipeline_stats.proposal.value) }}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-2 col-md-4 mb-3">
+                        <div class="card dtf-card text-center">
+                            <div class="card-body">
+                                <div class="h5 text-warning">{{ pipeline_stats.negotiation.count }}</div>
+                                <div class="small text-muted">Negotiation</div>
+                                <div class="small">${{ "{:,.0f}".format(pipeline_stats.negotiation.value) }}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-2 col-md-4 mb-3">
+                        <div class="card dtf-card text-center">
+                            <div class="card-body">
+                                <div class="h5 text-success">{{ pipeline_stats.closed_won.count }}</div>
+                                <div class="small text-muted">Won</div>
+                                <div class="small">${{ "{:,.0f}".format(pipeline_stats.closed_won.value) }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filters -->
+                <div class="card dtf-card mb-4">
+                    <div class="card-body">
+                        <form method="GET" class="row g-3">
+                            <div class="col-md-3">
+                                <label for="stage" class="form-label">Stage</label>
+                                <select name="stage" id="stage" class="form-select">
+                                    <option value="all" {{ 'selected' if stage_filter == 'all' else '' }}>All Stages</option>
+                                    <option value="prospecting" {{ 'selected' if stage_filter == 'prospecting' else '' }}>Prospecting</option>
+                                    <option value="qualification" {{ 'selected' if stage_filter == 'qualification' else '' }}>Qualification</option>
+                                    <option value="needs_analysis" {{ 'selected' if stage_filter == 'needs_analysis' else '' }}>Needs Analysis</option>
+                                    <option value="proposal" {{ 'selected' if stage_filter == 'proposal' else '' }}>Proposal</option>
+                                    <option value="negotiation" {{ 'selected' if stage_filter == 'negotiation' else '' }}>Negotiation</option>
+                                    <option value="closed_won" {{ 'selected' if stage_filter == 'closed_won' else '' }}>Closed Won</option>
+                                    <option value="closed_lost" {{ 'selected' if stage_filter == 'closed_lost' else '' }}>Closed Lost</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="assigned" class="form-label">Assigned To</label>
+                                <select name="assigned" id="assigned" class="form-select">
+                                    <option value="all" {{ 'selected' if assigned_filter == 'all' else '' }}>All Users</option>
+                                    <option value="unassigned" {{ 'selected' if assigned_filter == 'unassigned' else '' }}>Unassigned</option>
+                                    {% for user in crm_users %}
+                                        <option value="{{ user.id }}" {{ 'selected' if assigned_filter == user.id|string else '' }}>
+                                            {{ user.first_name }} {{ user.last_name }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="search" class="form-label">Search</label>
+                                <div class="input-group">
+                                    <input type="text" name="search" id="search" class="form-control" 
+                                           placeholder="Deal name..." value="{{ search_query }}">
+                                    <button class="btn btn-outline-secondary" type="submit">
+                                        <i class="fas fa-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Deals Table -->
+                <div class="card dtf-card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Deals ({{ deals|length }})</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if deals %}
+                            <div class="table-responsive">
+                                <table class="table table-striped table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Deal Name</th>
+                                            <th>Contact</th>
+                                            <th>Value</th>
+                                            <th>Probability</th>
+                                            <th>Stage</th>
+                                            <th>Product</th>
+                                            <th>Assigned To</th>
+                                            <th>Close Date</th>
+                                            <th>Next Action</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for deal in deals %}
+                                            <tr>
+                                                <td>
+                                                    <div class="fw-bold">{{ deal.deal_name }}</div>
+                                                    {% if deal.description %}
+                                                        <div class="small text-muted">{{ deal.description[:50] }}{% if deal.description|length > 50 %}...{% endif %}</div>
+                                                    {% endif %}
+                                                </td>
+                                                <td>
+                                                    {% if deal.customer %}
+                                                        <div class="fw-bold">{{ deal.customer.name }}</div>
+                                                        <div class="small text-muted">{{ deal.customer.email }}</div>
+                                                    {% elif deal.lead %}
+                                                        <div class="fw-bold">{{ deal.lead.first_name }} {{ deal.lead.last_name }}</div>
+                                                        <div class="small text-muted">{{ deal.lead.email }}</div>
+                                                    {% else %}
+                                                        <span class="text-muted">No contact</span>
+                                                    {% endif %}
+                                                </td>
+                                                <td>
+                                                    <div class="fw-bold">${{ "{:,.0f}".format(deal.estimated_value) }}</div>
+                                                    {% if deal.actual_value and deal.stage == 'closed_won' %}
+                                                        <div class="small text-success">Actual: ${{ "{:,.0f}".format(deal.actual_value) }}</div>
+                                                    {% endif %}
+                                                </td>
+                                                <td>
+                                                    <div class="d-flex align-items-center">
+                                                        <span class="me-2">{{ deal.probability }}%</span>
+                                                        <div class="progress" style="width: 60px;">
+                                                            <div class="progress-bar bg-{{ 'success' if deal.probability >= 80 else 'warning' if deal.probability >= 50 else 'danger' }}" 
+                                                                 style="width: {{ deal.probability }}%"></div>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <span class="badge bg-{{ 'success' if deal.stage == 'closed_won' else 'danger' if deal.stage == 'closed_lost' else 'warning' if deal.stage == 'negotiation' else 'info' if deal.stage == 'proposal' else 'primary' }}">
+                                                        {{ deal.stage.replace('_', ' ').title() }}
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    {% if deal.product_type %}
+                                                        <span class="badge bg-secondary">{{ deal.product_type.title() }}</span>
+                                                        {% if deal.quantity %}
+                                                            <div class="small text-muted">Qty: {{ deal.quantity }}</div>
+                                                        {% endif %}
+                                                    {% else %}
+                                                        -
+                                                    {% endif %}
+                                                </td>
+                                                <td>
+                                                    {% if deal.assigned_rep %}
+                                                        {{ deal.assigned_rep.first_name }} {{ deal.assigned_rep.last_name }}
+                                                    {% else %}
+                                                        <span class="text-muted">Unassigned</span>
+                                                    {% endif %}
+                                                </td>
+                                                <td>
+                                                    {% if deal.expected_close_date %}
+                                                        <div class="{{ 'text-danger' if deal.expected_close_date < now.date() and deal.stage not in ['closed_won', 'closed_lost'] else '' }}">
+                                                            {{ deal.expected_close_date.strftime('%Y-%m-%d') }}
+                                                        </div>
+                                                    {% else %}
+                                                        <span class="text-muted">Not set</span>
+                                                    {% endif %}
+                                                </td>
+                                                <td>
+                                                    {% if deal.next_action %}
+                                                        <div class="small">{{ deal.next_action[:30] }}{% if deal.next_action|length > 30 %}...{% endif %}</div>
+                                                        {% if deal.next_action_date %}
+                                                            <div class="small text-muted">{{ deal.next_action_date.strftime('%m/%d %H:%M') }}</div>
+                                                        {% endif %}
+                                                    {% else %}
+                                                        <span class="text-muted">None set</span>
+                                                    {% endif %}
+                                                </td>
+                                                <td>
+                                                    <div class="btn-group btn-group-sm">
+                                                        <button class="btn btn-outline-primary" title="View Details">
+                                                            <i class="fas fa-eye"></i>
+                                                        </button>
+                                                        <button class="btn btn-outline-secondary" title="Edit Deal">
+                                                            <i class="fas fa-edit"></i>
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        {% else %}
+                            <div class="text-center py-5">
+                                <i class="fas fa-handshake fa-3x text-muted mb-3"></i>
+                                <h4 class="text-muted">No deals found</h4>
+                                <p class="text-muted">Get started by adding your first deal to the pipeline.</p>
+                                <a href="{{ url_for('crm_add_deal') }}" class="btn btn-success">
+                                    <i class="fas fa-plus"></i> Add First Deal
+                                </a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

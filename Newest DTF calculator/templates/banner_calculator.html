@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Banner Calculator - DTF Designs</title>
+    <link href="https://cdn.replit.com/agent/bootstrap-agent-dark-theme.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='ui-enhancements.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='ui-dramatic-enhancements.css') }}">
+    <style>
+        body {
+            background: linear-gradient(135deg, #2c2c2c 0%, #1a1a1a 100%);
+            color: white;
+            min-height: 100vh;
+        }
+        .quote-section {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+    </style>
+</head>
+<body>
+    <div class="container py-4">
+        <div class="row mb-4">
+            <div class="col">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        {% if session.get('partner_authenticated') %}
+                        <li class="breadcrumb-item"><a href="{{ url_for('partner_hub') }}" class="text-warning"><i class="fas fa-handshake me-1"></i>Partner Portal</a></li>
+                        {% else %}
+                        <li class="breadcrumb-item"><a href="{{ url_for('customer') }}" class="text-light">Home</a></li>
+                        {% endif %}
+                        <li class="breadcrumb-item active text-white" aria-current="page">Banner Calculator</li>
+                    </ol>
+                </nav>
+                <!-- Admin Panel Access -->
+                <div class="text-end">
+                    <a href="{{ url_for('admin_login') }}" class="btn btn-sm btn-outline-warning me-2">
+                        <i class="fas fa-user-shield me-1"></i>Admin Panel
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="alert alert-info" role="alert">
+            <small>Final pricing subject to artwork review and finishing options.</small>
+        </div>
+
+        {% if error %}
+        <div class="alert alert-danger" role="alert">
+            <strong>Error:</strong> {{ error }}
+        </div>
+        {% endif %}
+
+        <div class="card quote-section glow fade-in">
+            <div class="card-body">
+                <h5 class="card-title text-white fw-bold"><i class="fas fa-flag me-2"></i>Vinyl Banners</h5>
+                <p class="text-muted mb-3">Professional 13oz vinyl banners with hems + grommets included. Weather-resistant and built to last.</p>
+                
+                <form method="POST" id="quoteForm">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="media_name" class="form-label">Banner Material</label>
+                            <select name="media_name" class="form-select" required>
+                                <option value="">Select Banner Material...</option>
+                                {% for value, label in material_options %}
+                                <option value="{{ value }}" {% if form_data.get('media_name') == value %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Banner Size <small class="text-muted">(W×H)</small></label>
+                            <select name="banner_size" class="form-select" id="banner-size-select" onchange="updateBannerSize()">
+                                <option value="">Select Banner Size...</option>
+                                <option value="custom" {% if form_data.get('banner_size') == 'custom' %}selected{% endif %}>Custom Size...</option>
+                                <option value="24x12" {% if form_data.get('banner_size') == '24x12' %}selected{% endif %}>2' × 1' (24"W × 12"H)</option>
+                                <option value="36x18" {% if form_data.get('banner_size') == '36x18' %}selected{% endif %}>3' × 1.5' (36"W × 18"H)</option>
+                                <option value="48x24" {% if form_data.get('banner_size') == '48x24' %}selected{% endif %}>4' × 2' (48"W × 24"H)</option>
+                                <option value="72x24" {% if form_data.get('banner_size') == '72x24' %}selected{% endif %}>6' × 2' (72"W × 24"H)</option>
+                                <option value="48x36" {% if form_data.get('banner_size') == '48x36' %}selected{% endif %}>4' × 3' (48"W × 36"H)</option>
+                                <option value="72x36" {% if form_data.get('banner_size') == '72x36' %}selected{% endif %}>6' × 3' (72"W × 36"H)</option>
+                                <option value="96x36" {% if form_data.get('banner_size') == '96x36' %}selected{% endif %}>8' × 3' (96"W × 36"H)</option>
+                                <option value="72x48" {% if form_data.get('banner_size') == '72x48' %}selected{% endif %}>6' × 4' (72"W × 48"H)</option>
+                                <option value="96x48" {% if form_data.get('banner_size') == '96x48' %}selected{% endif %}>8' × 4' (96"W × 48"H)</option>
+                            </select>
+                            <small class="text-muted">Width × Height orientation</small>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-3">
+                            <label for="width_in" class="form-label">Width (inches)</label>
+                            <input type="number" step="0.01" name="width_in" id="custom-width" value="{{ form_data.get('width_in', '') }}" class="form-control" placeholder="Width" required min="12" max="144">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="height_in" class="form-label">Height (inches)</label>
+                            <input type="number" step="0.01" name="height_in" id="custom-height" value="{{ form_data.get('height_in', '') }}" class="form-control" placeholder="Height" required min="12" max="144">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="qty" class="form-label">Quantity</label>
+                            <input type="number" step="1" min="1" name="qty" value="{{ form_data.get('qty', '') }}" class="form-control" placeholder="Quantity" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="sides" class="form-label">Print Sides</label>
+                            <select name="sides" class="form-select">
+                                <option value="">Select Sides...</option>
+                                <option value="1" {% if form_data.get('sides') == '1' %}selected{% endif %}>Single-sided</option>
+                                <option value="2" {% if form_data.get('sides') == '2' %}selected{% endif %}>Double-sided</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="hem_opt" class="form-label">Reinforced Edges</label>
+                            <select name="hem_opt" class="form-select">
+                                <option value="">Select Hem Option...</option>
+                                <option value="" {% if form_data.get('hem_opt') == '' or form_data.get('hem_opt') == 'None' %}selected{% endif %}>No Reinforcement</option>
+                                <option value="All" {% if form_data.get('hem_opt') == 'All' %}selected{% endif %}>All Sides (Recommended)</option>
+                                <option value="Top&Bottom" {% if form_data.get('hem_opt') == 'Top&Bottom' %}selected{% endif %}>Top & Bottom Only</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="grommets" class="form-label">Grommets</label>
+                            <input name="grommets" type="number" min="0" max="50" value="{{ form_data.get('grommets', '') }}" class="form-control" placeholder="Number of grommets">
+                            <small class="text-muted">Recommended for hanging</small>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="rush" class="form-label">Production Time</label>
+                            <select name="rush" class="form-select">
+                                <option value="">Select Production Time...</option>
+                                <option value="Standard" {% if form_data.get('rush') == 'Standard' %}selected{% endif %}>Standard (3-5 days)</option>
+                                <option value="Rush" {% if form_data.get('rush') == 'Rush' %}selected{% endif %}>Rush (1-2 days) +25%</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="p-3" style="margin-top: 32px;">
+                                <!-- Delivery info removed -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="notes" class="form-label">Special Instructions (Optional)</label>
+                        <textarea name="notes" class="form-control" rows="3" placeholder="Tell us about your project, colors, deadline, etc...">{{ form_data.get('notes', '') }}</textarea>
+                    </div>
+
+                    <!-- Customer Information Section -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h6 class="mb-0">💾 Quote & Contact Information</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label for="customer_name" class="form-label">Name</label>
+                                    <input type="text" name="customer_name" class="form-control" value="{{ form_data.get('customer_name', '') }}" placeholder="Your name">
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="customer_email" class="form-label">Email</label>
+                                    <input type="email" name="customer_email" class="form-control" value="{{ form_data.get('customer_email', '') }}" placeholder="your@email.com">
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="customer_phone" class="form-label">Phone (Optional)</label>
+                                    <input type="tel" name="customer_phone" class="form-control" value="{{ form_data.get('customer_phone', '') }}" placeholder="(555) 123-4567">
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="customer_company" class="form-label">Company (Optional)</label>
+                                    <input type="text" name="customer_company" class="form-control" value="{{ form_data.get('customer_company', '') }}" placeholder="Company name">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Discount Code Section - CUSTOMERS ONLY - NEVER SHOW FOR PARTNERS/EMPLOYEES -->
+                    {% if request.endpoint == 'banner_calculator' and not session.get('partner_authenticated') and not session.get('employee_authenticated') %}
+                    <div class="card mb-3 border-success">
+                        <div class="card-header bg-success text-white">
+                            <h6 class="mb-0"><i class="fas fa-percent me-2"></i>💰 GOT A DISCOUNT CODE? SAVE MONEY!</h6>
+                        </div>
+                        <div class="card-body">
+                            <label for="discount_code" class="form-label">🎫 Enter Your Discount Code</label>
+                            <div class="input-group input-group-lg">
+                                <span class="input-group-text bg-success text-white"><i class="fas fa-tag"></i></span>
+                                <input type="text" name="discount_code" id="discount_code" class="form-control form-control-lg" 
+                                       value="{{ form_data.get('discount_code', '') }}" 
+                                       placeholder="Enter discount code"
+                                       style="text-transform: uppercase; font-weight: bold; letter-spacing: 1px;">
+                                <span class="input-group-text bg-warning text-dark">
+                                    <i class="fas fa-percentage"></i>
+                                </span>
+                            </div>
+                            <div class="form-text text-success">
+                                <i class="fas fa-star me-1"></i>
+                                <strong>SAVE BIG!</strong> Enter your discount code above to get instant savings on your order!
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Artwork Upload Section -->
+                    <div class="card mb-3">
+                        <div class="card-header">
+                            <h6 class="mb-0">📎 Upload Artwork Files (Optional)</h6>
+                        </div>
+                        <div class="card-body">
+                            <input type="file" class="form-control" name="artwork_files" id="artwork_files" 
+                                   accept=".jpg,.jpeg,.png,.gif,.pdf,.svg,.ai,.eps,.psd,.tiff,.bmp" 
+                                   multiple>
+                            <div class="form-text">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Upload your artwork files (JPG, PNG, PDF, AI, SVG, etc.). Multiple files allowed. Max 10MB per file.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="fas fa-calculator me-2"></i>Get My Quote
+                        </button>
+                    </div>
+                </form>
+
+                {% if result %}
+                <hr class="my-4">
+                
+                <h4 class="card-title text-success">Your Quote{% if result.quote_saved %} #{{ result.quote_number }}{% endif %}</h4>
+                
+                        <!-- Customer Pricing Display -->
+                        {% if result.totals and result.totals.quoted_price %}
+                        
+                        {% if result.get('discount_applied') %}
+                        <!-- DISCOUNT APPLIED - Show Before/After -->
+                        <div class="alert alert-success mb-3">
+                            <h5><i class="fas fa-check-circle me-2"></i>🎉 DISCOUNT APPLIED!</h5>
+                            <p class="mb-0">Your discount code <strong>{{ result['discount_code'] }}</strong> saved you <strong>${{ result['totals']['discount_amount'] }}</strong> ({{ result['discount_percentage'] }}% off)!</p>
+                        </div>
+                        
+                        <div class="card border-success">
+                            <div class="card-header bg-success text-white">
+                                <h6 class="mb-0"><i class="fas fa-receipt me-2"></i>Your Quote Breakdown</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-dark table-striped mb-0">
+                                        <tbody>
+                                            <tr>
+                                                <td><i class="fas fa-tags me-2"></i>Original Price</td>
+                                                <td class="text-end text-muted" style="text-decoration: line-through;">${{ result['totals']['original_price'] }}</td>
+                                            </tr>
+                                            <tr class="text-success border-success">
+                                                <td><i class="fas fa-percent me-2"></i><strong>Discount ({{ result['discount_code'] }} - {{ result['discount_percentage'] }}% off)</strong></td>
+                                                <td class="text-end text-success"><strong>-${{ result['totals']['discount_amount'] }}</strong></td>
+                                            </tr>
+                                            <tr class="table-success">
+                                                <td><i class="fas fa-dollar-sign me-2"></i><strong>YOUR FINAL PRICE</strong></td>
+                                                <td class="text-end"><h4 class="text-success mb-0"><strong>${{ result['totals']['quoted_price'] }}</strong></h4></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        {% else %}
+                        <!-- NO DISCOUNT -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h6 class="mb-0"><i class="fas fa-receipt me-2"></i>Your Quote</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-dark table-striped mb-0">
+                                        <tbody>
+                                            <tr>
+                                                <td><i class="fas fa-dollar-sign me-2"></i><strong>Total Quote</strong></td>
+                                                <td class="text-end"><h4 class="mb-0"><strong>${{ result.totals.quoted_price }}</strong></h4></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <hr>
+                                <div class="text-center">
+                                    <p class="text-muted mb-0"><i class="fas fa-lightbulb me-1"></i>Have a discount code? Enter it above to save money!</p>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                        {% endif %}
+                        
+                        <!-- Partner Pricing Display -->
+                        {% if session.get('partner_authenticated') and result.original_cost and result.savings %}
+                        <div class="card border-primary mt-4">
+                            <div class="card-header bg-primary text-white">
+                                <h6 class="mb-0"><i class="fas fa-handshake me-2"></i>💼 Your Partner Pricing Breakdown</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-dark table-striped mb-0">
+                                        <tbody>
+                                            <tr>
+                                                <td><i class="fas fa-store me-2"></i>Retail Price</td>
+                                                <td class="text-end text-muted"><s>${{ "%.2f"|format(result.original_cost) }}</s></td>
+                                            </tr>
+                                            <tr class="text-success">
+                                                <td><i class="fas fa-percent me-2"></i><strong>Partner Discount ({{ result.partner_discount }}%)</strong></td>
+                                                <td class="text-end text-success"><strong>-${{ "%.2f"|format(result.savings) }}</strong></td>
+                                            </tr>
+                                            {% if result.get('extra_charges') %}
+                                            {% for charge in result['extra_charges'] %}
+                                            <tr class="text-warning">
+                                                <td><i class="fas fa-bolt me-2"></i>{{ charge.name }}</td>
+                                                <td class="text-end text-warning">+${{ charge.fee }}</td>
+                                            </tr>
+                                            {% endfor %}
+                                            {% endif %}
+                                            <tr class="table-success">
+                                                <td><i class="fas fa-handshake me-2"></i><strong>🎉 Your Partner Price</strong></td>
+                                                <td class="text-end"><h4 class="text-success mb-0"><strong>${{ "%.2f"|format(result.total_cost) }}</strong></h4></td>
+                                            </tr>
+                                            <tr>
+                                                <td><i class="fas fa-tags me-2"></i><small class="text-muted">💡 Suggested Retail Price</small></td>
+                                                <td class="text-end"><small class="text-info"><strong>${{ "%.2f"|format(result.suggested_retail) }}</strong></small></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="alert alert-info mt-3 mb-0" role="alert">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    <small><strong>Partner Benefits:</strong> Automatic 20% wholesale discount applied. Suggested retail price provided for reference.</small>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Submit Quote for Review Button -->
+                        <div class="text-center mt-4">
+                            <form action="{{ url_for('submit_quote_for_review') }}" method="POST" style="display: inline-block;">
+                                <!-- Include temp file information -->
+                                {% if result.temp_files %}
+                                    {% for file in result.temp_files %}
+                                        <input type="hidden" name="temp_files" value='{{ file | tojson }}'>
+                                    {% endfor %}
+                                {% endif %}
+                                
+                                <!-- Show uploaded files if any -->
+                                {% if result.temp_files %}
+                                    <div class="mb-3">
+                                        <h6 class="text-success">📎 Uploaded Files ({{ result.temp_files|length }}):</h6>
+                                        <div class="small text-muted">
+                                            {% for file in result.temp_files %}
+                                                <div>✓ {{ file.original_name }}</div>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                {% endif %}
+                                
+                                <button type="submit" class="btn btn-success btn-lg">
+                                    <i class="fas fa-paper-plane me-2"></i>Submit Quote for Review
+                                </button>
+                            </form>
+                            <p class="text-muted mt-2 small">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Click to submit your quote for review. We'll contact you soon!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- DTF Shop Assistant Chat Widget -->
+    <div id="chatWidget">
+        <!-- Chat Button -->
+        <button id="chatToggle" class="chat-toggle">
+            <i class="fas fa-comments"></i>
+            <span class="chat-badge">DTF Assistant</span>
+        </button>
+        
+        <!-- Chat Window -->
+        <div id="chatWindow" class="chat-window" style="display: none;">
+            <div class="chat-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="mb-0"><i class="fas fa-robot me-2"></i>DTF Shop Assistant</h6>
+                        <small class="text-muted">Ask me about banner pricing, materials, or services!</small>
+                    </div>
+                    <button id="chatClose" class="btn-close btn-close-white"></button>
+                </div>
+            </div>
+            <div id="chatMessages" class="chat-messages">
+                <div class="message bot-message">
+                    <div class="message-content">
+                        👋 Hi! I'm your DTF Shop Assistant. I can help with banner quotes, materials, turnaround times, and general questions. Need help with your banner quote?
+                    </div>
+                </div>
+            </div>
+            <div class="chat-input-container">
+                <div class="input-group">
+                    <input type="text" id="chatInput" class="form-control" placeholder="Type your message...">
+                    <button id="chatSend" class="btn btn-primary">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        /* Chat Widget Styles */
+        #chatWidget {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+        
+        .chat-toggle {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #0d6efd, #0056b3);
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(13, 110, 253, 0.3);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .chat-toggle:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(13, 110, 253, 0.4);
+        }
+        
+        .chat-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #dc3545;
+            color: white;
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 10px;
+            white-space: nowrap;
+        }
+        
+        .chat-window {
+            position: absolute;
+            bottom: 70px;
+            right: 0;
+            width: 350px;
+            height: 450px;
+            background: #2c2c2c;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .chat-header {
+            padding: 1rem;
+            background: linear-gradient(135deg, #0d6efd, #0056b3);
+            border-radius: 15px 15px 0 0;
+            color: white;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .message {
+            max-width: 80%;
+            margin-bottom: 0.5rem;
+        }
+        
+        .bot-message {
+            align-self: flex-start;
+        }
+        
+        .user-message {
+            align-self: flex-end;
+        }
+        
+        .message-content {
+            padding: 0.5rem 0.75rem;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+        
+        .bot-message .message-content {
+            background: rgba(13, 110, 253, 0.2);
+            border: 1px solid rgba(13, 110, 253, 0.3);
+            color: #e9ecef;
+        }
+        
+        .user-message .message-content {
+            background: rgba(40, 167, 69, 0.2);
+            border: 1px solid rgba(40, 167, 69, 0.3);
+            color: #e9ecef;
+        }
+        
+        .chat-input-container {
+            padding: 1rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .typing-indicator {
+            display: none;
+            padding: 0.5rem 0.75rem;
+            background: rgba(13, 110, 253, 0.2);
+            border: 1px solid rgba(13, 110, 253, 0.3);
+            border-radius: 10px;
+            color: #e9ecef;
+            font-style: italic;
+        }
+        
+        @media (max-width: 768px) {
+            .chat-window {
+                width: 300px;
+                height: 400px;
+            }
+        }
+    </style>
+
+    <script>
+        // Chat Widget Functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const chatToggle = document.getElementById('chatToggle');
+            const chatWindow = document.getElementById('chatWindow');
+            const chatClose = document.getElementById('chatClose');
+            const chatInput = document.getElementById('chatInput');
+            const chatSend = document.getElementById('chatSend');
+            const chatMessages = document.getElementById('chatMessages');
+            
+            // Toggle chat window
+            chatToggle.addEventListener('click', function() {
+                if (chatWindow.style.display === 'none') {
+                    chatWindow.style.display = 'flex';
+                    chatInput.focus();
+                } else {
+                    chatWindow.style.display = 'none';
+                }
+            });
+            
+            // Close chat window
+            chatClose.addEventListener('click', function() {
+                chatWindow.style.display = 'none';
+            });
+            
+            // Send message
+            function sendMessage() {
+                const message = chatInput.value.trim();
+                if (!message) return;
+                
+                // Add user message
+                addMessage(message, 'user');
+                chatInput.value = '';
+                
+                // Show typing indicator
+                showTypingIndicator();
+                
+                // Send to chatbot API
+                fetch('/api/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ message: message })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    hideTypingIndicator();
+                    if (data.success) {
+                        addMessage(data.response, 'bot');
+                    } else {
+                        addMessage('Sorry, I\'m having trouble right now. Please try again later.', 'bot');
+                    }
+                })
+                .catch(error => {
+                    hideTypingIndicator();
+                    addMessage('Sorry, I\'m having trouble connecting. Please try again later.', 'bot');
+                });
+            }
+            
+            // Add message to chat
+            function addMessage(content, sender) {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${sender}-message`;
+                messageDiv.innerHTML = `<div class="message-content">${content}</div>`;
+                chatMessages.appendChild(messageDiv);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+            
+            // Show typing indicator
+            function showTypingIndicator() {
+                const indicator = document.createElement('div');
+                indicator.className = 'typing-indicator';
+                indicator.id = 'typingIndicator';
+                indicator.innerHTML = 'DTF Assistant is typing...';
+                chatMessages.appendChild(indicator);
+                indicator.style.display = 'block';
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+            
+            // Hide typing indicator
+            function hideTypingIndicator() {
+                const indicator = document.getElementById('typingIndicator');
+                if (indicator) {
+                    indicator.remove();
+                }
+            }
+            
+            // Send message on Enter key
+            chatInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+            
+            // Send message on button click
+            chatSend.addEventListener('click', sendMessage);
+        });
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='ui-interactions.js') }}"></script>
+    <script>
+        function updateBannerSize() {
+            const select = document.getElementById('banner-size-select');
+            const widthInput = document.getElementById('custom-width');
+            const heightInput = document.getElementById('custom-height');
+            
+            if (select.value && select.value !== 'custom') {
+                const [width, height] = select.value.split('x');
+                widthInput.value = width;
+                heightInput.value = height;
+            }
+        }
+    </script>
+
+</body>
+</html>

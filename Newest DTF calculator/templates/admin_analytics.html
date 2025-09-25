@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics Dashboard - DTF Designs Admin</title>
+    <link href="https://cdn.replit.com/agent/bootstrap-agent-dark-theme.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='ui-enhancements.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='ui-dramatic-enhancements.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .trend-up { color: #28a745; }
+        .trend-down { color: #dc3545; }
+        .chart-container {
+            position: relative;
+            height: 400px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+        }
+        .dashboard-header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .fade-in {
+            animation: fadeIn 0.8s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-number {
+            transition: all 0.5s ease;
+        }
+    </style>
+</head>
+<body class="bg-dark">
+    <div class="container-fluid py-4">
+        <!-- Header -->
+        <div class="dashboard-header fade-in">
+            <h1 class="display-4 mb-0"><i class="fas fa-chart-line me-3"></i>Business Analytics</h1>
+            <p class="lead mb-0">Real-time insights into your print shop performance</p>
+        </div>
+
+        <!-- Key Stats Cards -->
+        <div class="row mb-5">
+            <div class="col-md-3 mb-4">
+                <div class="card stat-card h-100 fade-in">
+                    <div class="card-body text-center">
+                        <i class="fas fa-file-text fa-3x mb-3 opacity-75"></i>
+                        <h6 class="card-title">Total Quotes</h6>
+                        <div class="stat-value animate-number" id="total-quotes">{{ stats.total_quotes }}</div>
+                        <small class="text-light">+{{ stats.this_month_quotes }} this month</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="card stat-card h-100 fade-in" style="animation-delay: 0.1s;">
+                    <div class="card-body text-center">
+                        <i class="fas fa-shopping-cart fa-3x mb-3 opacity-75"></i>
+                        <h6 class="card-title">Total Orders</h6>
+                        <div class="stat-value animate-number" id="total-orders">{{ stats.total_orders }}</div>
+                        <small class="text-light">+{{ stats.this_month_orders }} this month</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="card stat-card h-100 fade-in" style="animation-delay: 0.2s;">
+                    <div class="card-body text-center">
+                        <i class="fas fa-dollar-sign fa-3x mb-3 opacity-75"></i>
+                        <h6 class="card-title">Total Revenue</h6>
+                        <div class="stat-value animate-number" id="total-revenue">${{ "{:,.2f}".format(stats.total_revenue) }}</div>
+                        <small class="text-light">${{ "{:,.2f}".format(stats.this_month_revenue) }} this month</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="card stat-card h-100 fade-in" style="animation-delay: 0.3s;">
+                    <div class="card-body text-center">
+                        <i class="fas fa-percentage fa-3x mb-3 opacity-75"></i>
+                        <h6 class="card-title">Conversion Rate</h6>
+                        <div class="stat-value animate-number" id="conversion-rate">{{ stats.conversion_rate }}%</div>
+                        <small class="text-light">Quotes to Orders</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="row mb-5">
+            <div class="col-lg-8 mb-4">
+                <div class="card bg-dark border-secondary fade-in">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-chart-area me-2"></i>Daily Performance (Last 30 Days)</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="dailyChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 mb-4">
+                <div class="card bg-dark border-secondary fade-in" style="animation-delay: 0.2s;">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-chart-pie me-2"></i>Quote Status</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container" style="height: 300px;">
+                            <canvas id="statusChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Category & Customer Insights -->
+        <div class="row mb-5">
+            <div class="col-lg-6 mb-4">
+                <div class="card bg-dark border-secondary fade-in">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-tags me-2"></i>Revenue by Category</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="categoryChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 mb-4">
+                <div class="card bg-dark border-secondary fade-in" style="animation-delay: 0.2s;">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-users me-2"></i>Top Customers</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-dark table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Customer</th>
+                                        <th>Orders</th>
+                                        <th>Total Spent</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for customer in customer_insights.top_customers[:5] %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ customer.name }}</strong><br>
+                                            <small class="text-muted">{{ customer.email }}</small>
+                                        </td>
+                                        <td><span class="badge bg-primary">{{ customer.quote_count }}</span></td>
+                                        <td><strong>${{ "{:,.2f}".format(customer.total_spent) }}</strong></td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Daily Usage Analytics -->
+        <div class="row mb-5">
+            <div class="col-12">
+                <div class="card bg-dark border-secondary fade-in">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="fas fa-users me-2 text-warning"></i>Daily Usage Analytics <small class="text-muted">(Auto-refresh: 60s)</small></h5>
+                        <div class="btn-group" role="group">
+                            <button type="button" class="btn btn-sm btn-outline-primary active" id="btn-30d">30 Days</button>
+                            <button type="button" class="btn btn-sm btn-outline-primary" id="btn-90d">90 Days</button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-lg-8">
+                                <div class="chart-container">
+                                    <canvas id="usageChart"></canvas>
+                                </div>
+                            </div>
+                            <div class="col-lg-4">
+                                <div class="chart-container">
+                                    <canvas id="sectionChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <div class="alert alert-info" style="background: linear-gradient(135deg, #17a2b8 0%, #138496 100%); border: none;">
+                                    <div class="row text-center">
+                                        <div class="col-md-3">
+                                            <div class="fw-bold fs-4" id="usage-total-today">-</div>
+                                            <small>Today's Visitors</small>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="fw-bold fs-5" id="usage-avg-7d">-</div>
+                                            <small>7-Day Average</small>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="fw-bold fs-5" id="usage-growth">-</div>
+                                            <small>Growth vs Yesterday</small>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="small">
+                                                <div><span class="badge bg-success" id="usage-customer">0</span> Customer</div>
+                                                <div><span class="badge bg-primary" id="usage-partner">0</span> Partner</div>
+                                                <div><span class="badge bg-warning" id="usage-employee">0</span> Employee</div>
+                                                <div><span class="badge bg-danger" id="usage-admin">0</span> Admin</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Monthly Trends -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card bg-dark border-secondary fade-in">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-chart-line me-2"></i>Monthly Trends (Last 6 Months)</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="trendsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="row mt-4">
+            <div class="col-12 text-center">
+                <a href="{{ url_for('admin_home') }}" class="btn btn-primary btn-lg me-3">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                </a>
+                <a href="{{ url_for('admin_quotes') }}" class="btn btn-success btn-lg">
+                    <i class="fas fa-file-text me-2"></i>Manage Quotes
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Chart.js configuration
+        Chart.defaults.color = '#ffffff';
+        Chart.defaults.borderColor = 'rgba(255, 255, 255, 0.1)';
+
+        // Daily Performance Chart
+        const dailyCtx = document.getElementById('dailyChart').getContext('2d');
+        new Chart(dailyCtx, {
+            type: 'line',
+            data: {
+                labels: {{ daily_stats.quotes | map('first') | list | tojson }},
+                datasets: [{
+                    label: 'Quotes',
+                    data: {{ daily_stats.quotes | map('last') | list | tojson }},
+                    borderColor: '#3498db',
+                    backgroundColor: 'rgba(52, 152, 219, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }, {
+                    label: 'Orders',
+                    data: {{ daily_stats.orders | map('last') | list | tojson }},
+                    borderColor: '#2ecc71',
+                    backgroundColor: 'rgba(46, 204, 113, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        }
+                    }
+                }
+            }
+        });
+
+        // Quote Status Pie Chart
+        const statusCtx = document.getElementById('statusChart').getContext('2d');
+        new Chart(statusCtx, {
+            type: 'doughnut',
+            data: {
+                labels: {{ quote_status.keys() | list | tojson }},
+                datasets: [{
+                    data: {{ quote_status | list | tojson }},
+                    backgroundColor: [
+                        '#f39c12',
+                        '#2ecc71',
+                        '#e74c3c',
+                        '#3498db',
+                        '#9b59b6'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+
+        // Category Revenue Chart
+        const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+        new Chart(categoryCtx, {
+            type: 'bar',
+            data: {
+                labels: {{ category_breakdown.categories | tojson }},
+                datasets: [{
+                    label: 'Revenue ($)',
+                    data: {{ category_breakdown['values'] | tojson }},
+                    backgroundColor: [
+                        '#3498db',
+                        '#2ecc71',
+                        '#f39c12',
+                        '#e74c3c',
+                        '#9b59b6',
+                        '#1abc9c'
+                    ],
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        }
+                    }
+                }
+            }
+        });
+
+        // Monthly Trends Chart
+        const trendsCtx = document.getElementById('trendsChart').getContext('2d');
+        new Chart(trendsCtx, {
+            type: 'line',
+            data: {
+                labels: {{ trends.months | tojson }},
+                datasets: [{
+                    label: 'Quotes',
+                    data: {{ trends.quote_counts | tojson }},
+                    borderColor: '#3498db',
+                    backgroundColor: 'rgba(52, 152, 219, 0.1)',
+                    yAxisID: 'y',
+                    tension: 0.4
+                }, {
+                    label: 'Revenue ($)',
+                    data: {{ trends.revenues | tojson }},
+                    borderColor: '#2ecc71',
+                    backgroundColor: 'rgba(46, 204, 113, 0.1)',
+                    yAxisID: 'y1',
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    mode: 'index',
+                    intersect: false,
+                },
+                scales: {
+                    x: {
+                        display: true,
+                        title: {
+                            display: true,
+                            text: 'Month'
+                        },
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        }
+                    },
+                    y: {
+                        type: 'linear',
+                        display: true,
+                        position: 'left',
+                        title: {
+                            display: true,
+                            text: 'Quotes'
+                        },
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        }
+                    },
+                    y1: {
+                        type: 'linear',
+                        display: true,
+                        position: 'right',
+                        title: {
+                            display: true,
+                            text: 'Revenue ($)'
+                        },
+                        grid: {
+                            drawOnChartArea: false,
+                        }
+                    }
+                }
+            }
+        });
+
+        // ========================================
+        // USAGE ANALYTICS CHARTS
+        // ========================================
+        
+        let usageChart, sectionChart;
+        
+        // Initialize usage charts
+        function initUsageCharts() {
+            // Usage trends line chart
+            const usageCtx = document.getElementById('usageChart').getContext('2d');
+            usageChart = new Chart(usageCtx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Customer',
+                        data: [],
+                        borderColor: '#28a745',
+                        backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }, {
+                        label: 'Partner',
+                        data: [],
+                        borderColor: '#007bff',
+                        backgroundColor: 'rgba(0, 123, 255, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }, {
+                        label: 'Employee',
+                        data: [],
+                        borderColor: '#ffc107',
+                        backgroundColor: 'rgba(255, 193, 7, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }, {
+                        label: 'Admin',
+                        data: [],
+                        borderColor: '#dc3545',
+                        backgroundColor: 'rgba(220, 53, 69, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Daily Unique Visitors by Section'
+                        },
+                        legend: {
+                            position: 'top'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            title: {
+                                display: true,
+                                text: 'Unique Visitors'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            }
+                        }
+                    },
+                    interaction: {
+                        mode: 'index',
+                        intersect: false,
+                    }
+                }
+            });
+            
+            // Section breakdown pie chart
+            const sectionCtx = document.getElementById('sectionChart').getContext('2d');
+            sectionChart = new Chart(sectionCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Customer', 'Partner', 'Employee', 'Admin'],
+                    datasets: [{
+                        data: [0, 0, 0, 0],
+                        backgroundColor: [
+                            '#28a745',
+                            '#007bff',
+                            '#ffc107',
+                            '#dc3545'
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#343a40'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Today\'s Usage by Section'
+                        },
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Load usage chart data with improved error handling
+        function loadUsageChart(days = 30) {
+            // Update button states
+            document.getElementById('btn-30d').classList.toggle('active', days === 30);
+            document.getElementById('btn-90d').classList.toggle('active', days === 90);
+            
+            // Show loading state
+            const loadingState = {
+                'usage-total-today': 'Loading...',
+                'usage-avg-7d': 'Loading...',
+                'usage-growth': 'Loading...',
+                'usage-customer': '...',
+                'usage-partner': '...',
+                'usage-employee': '...',
+                'usage-admin': '...'
+            };
+            
+            Object.entries(loadingState).forEach(([id, text]) => {
+                const element = document.getElementById(id);
+                if (element) element.textContent = text;
+            });
+            
+            // Fetch daily usage data with timeout and retry
+            const fetchWithTimeout = (url, options = {}, timeout = 10000) => {
+                return Promise.race([
+                    fetch(url, options),
+                    new Promise((_, reject) => 
+                        setTimeout(() => reject(new Error('Request timeout')), timeout)
+                    )
+                ]);
+            };
+            
+            // Fetch daily usage data
+            fetchWithTimeout(`/admin/api/usage/daily?days=${days}`)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (!data || !Array.isArray(data.data)) {
+                        throw new Error('Invalid data structure received');
+                    }
+                    
+                    const dailyData = data.data;
+                    
+                    // Prepare chart data with validation
+                    const labels = dailyData.map(d => {
+                        const date = new Date(d.date);
+                        if (isNaN(date.getTime())) {
+                            console.warn('Invalid date found:', d.date);
+                            return 'Invalid Date';
+                        }
+                        return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                    });
+                    
+                    // Validate and update chart data
+                    if (usageChart && usageChart.data) {
+                        usageChart.data.labels = labels;
+                        usageChart.data.datasets[0].data = dailyData.map(d => Math.max(0, d.customer || 0));
+                        usageChart.data.datasets[1].data = dailyData.map(d => Math.max(0, d.partner || 0));
+                        usageChart.data.datasets[2].data = dailyData.map(d => Math.max(0, d.employee || 0));
+                        usageChart.data.datasets[3].data = dailyData.map(d => Math.max(0, d.admin || 0));
+                        usageChart.update('none'); // Update without animation for real-time
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading usage chart data:', error);
+                    showErrorState('usage-chart', 'Failed to load chart data');
+                    
+                    // Set fallback empty data to prevent chart errors
+                    if (usageChart && usageChart.data) {
+                        usageChart.data.labels = ['No Data'];
+                        usageChart.data.datasets.forEach(dataset => {
+                            dataset.data = [0];
+                        });
+                        usageChart.update();
+                    }
+                });
+            
+            // Fetch summary data with error handling
+            fetchWithTimeout('/admin/api/usage/summary')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (!data || !data.today || !data.trends) {
+                        throw new Error('Invalid summary data structure');
+                    }
+                    
+                    // Update summary statistics with validation
+                    const totalToday = data.today.unique_visitors || 0;
+                    const avg7d = data.trends.seven_day_avg || 0;
+                    
+                    document.getElementById('usage-total-today').textContent = totalToday;
+                    document.getElementById('usage-avg-7d').textContent = avg7d;
+                    
+                    const delta = data.trends.delta_vs_yesterday || 0;
+                    const percentage = data.trends.growth_percentage || 0;
+                    const growthElement = document.getElementById('usage-growth');
+                    
+                    if (delta > 0) {
+                        growthElement.innerHTML = `<span class="text-success">+${delta} (${percentage}%)</span>`;
+                    } else if (delta < 0) {
+                        growthElement.innerHTML = `<span class="text-danger">${delta} (${percentage}%)</span>`;
+                    } else {
+                        growthElement.innerHTML = `<span class="text-warning">${delta} (${percentage}%)</span>`;
+                    }
+                    
+                    // Update section badges and pie chart with validation
+                    const sections = data.today.sections || {};
+                    const customerCount = sections.customer?.unique_visitors || 0;
+                    const partnerCount = sections.partner?.unique_visitors || 0;
+                    const employeeCount = sections.employee?.unique_visitors || 0;
+                    const adminCount = sections.admin?.unique_visitors || 0;
+                    
+                    document.getElementById('usage-customer').textContent = customerCount;
+                    document.getElementById('usage-partner').textContent = partnerCount;
+                    document.getElementById('usage-employee').textContent = employeeCount;
+                    document.getElementById('usage-admin').textContent = adminCount;
+                    
+                    // Update pie chart with validation
+                    if (sectionChart && sectionChart.data && sectionChart.data.datasets[0]) {
+                        sectionChart.data.datasets[0].data = [customerCount, partnerCount, employeeCount, adminCount];
+                        sectionChart.update('none'); // Update without animation for real-time
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading usage summary:', error);
+                    showErrorState('usage-summary', 'Failed to load summary data');
+                    
+                    // Set fallback values
+                    const fallbackValues = {
+                        'usage-total-today': 'N/A',
+                        'usage-avg-7d': 'N/A',
+                        'usage-growth': '<span class="text-muted">N/A</span>',
+                        'usage-customer': '0',
+                        'usage-partner': '0',
+                        'usage-employee': '0',
+                        'usage-admin': '0'
+                    };
+                    
+                    Object.entries(fallbackValues).forEach(([id, value]) => {
+                        const element = document.getElementById(id);
+                        if (element) {
+                            if (id === 'usage-growth') {
+                                element.innerHTML = value;
+                            } else {
+                                element.textContent = value;
+                            }
+                        }
+                    });
+                    
+                    // Set pie chart to empty state
+                    if (sectionChart && sectionChart.data && sectionChart.data.datasets[0]) {
+                        sectionChart.data.datasets[0].data = [0, 0, 0, 0];
+                        sectionChart.update();
+                    }
+                });
+        }
+        
+        // Error state display helper
+        function showErrorState(context, message) {
+            console.warn(`[${context}] ${message}`);
+            // Could add visual error indicators here if needed
+        }
+        
+        // Global variables for real-time updates
+        let currentUsagePeriod = 30;
+        let refreshInterval = null;
+        let isPageVisible = true;
+        
+        // Real-time data refresh function
+        function startRealTimeUpdates() {
+            // Clear any existing interval
+            if (refreshInterval) {
+                clearInterval(refreshInterval);
+            }
+            
+            // Set up 60-second refresh interval
+            refreshInterval = setInterval(() => {
+                if (isPageVisible) {
+                    console.log('Refreshing analytics data...');
+                    loadUsageChart(currentUsagePeriod);
+                    // Also refresh other charts if needed
+                    refreshMainCharts();
+                }
+            }, 60000); // 60 seconds
+            
+            console.log('Real-time updates started (60s interval)');
+        }
+        
+        // Stop real-time updates
+        function stopRealTimeUpdates() {
+            if (refreshInterval) {
+                clearInterval(refreshInterval);
+                refreshInterval = null;
+                console.log('Real-time updates stopped');
+            }
+        }
+        
+        // Refresh main charts (optional - could refresh other charts too)
+        function refreshMainCharts() {
+            // This could refresh other charts as needed
+            // For now, we focus on usage analytics
+        }
+        
+        // Enhanced loadUsageChart function that updates current period
+        function loadUsageChartWithPeriod(days) {
+            currentUsagePeriod = days;
+            loadUsageChart(days);
+        }
+        
+        // Page visibility handling
+        document.addEventListener('visibilitychange', function() {
+            isPageVisible = !document.hidden;
+            if (isPageVisible) {
+                console.log('Page became visible - resuming updates');
+                // Immediately refresh when page becomes visible
+                loadUsageChart(currentUsagePeriod);
+            } else {
+                console.log('Page hidden - continuing background updates');
+            }
+        });
+        
+        // Update button click handlers to use new function
+        function updateButtonHandlers() {
+            document.getElementById('btn-30d').onclick = () => loadUsageChartWithPeriod(30);
+            document.getElementById('btn-90d').onclick = () => loadUsageChartWithPeriod(90);
+        }
+        
+        // Initialize usage analytics on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            initUsageCharts();
+            loadUsageChart(30); // Load 30-day view by default
+            updateButtonHandlers(); // Set up new button handlers
+            startRealTimeUpdates(); // Start real-time refresh
+        });
+        
+        // Clean up on page unload
+        window.addEventListener('beforeunload', function() {
+            stopRealTimeUpdates();
+        });
+
+        // Number animation effect
+        function animateNumber(element, start, end, duration) {
+            let startTimestamp = null;
+            const step = (timestamp) => {
+                if (!startTimestamp) startTimestamp = timestamp;
+                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                const current = Math.floor(progress * (end - start) + start);
+                element.innerHTML = current.toLocaleString();
+                if (progress < 1) {
+                    window.requestAnimationFrame(step);
+                }
+            };
+            window.requestAnimationFrame(step);
+        }
+
+        // Animate numbers on load
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(() => {
+                const totalQuotes = document.getElementById('total-quotes');
+                const totalOrders = document.getElementById('total-orders');
+                
+                animateNumber(totalQuotes, 0, {{ stats.total_quotes }}, 2000);
+                animateNumber(totalOrders, 0, {{ stats.total_orders }}, 2000);
+            }, 500);
+        });
+    </script>
+<script src="{{ url_for('static', filename='ui-interactions.js') }}"></script>
+</body>
+</html>

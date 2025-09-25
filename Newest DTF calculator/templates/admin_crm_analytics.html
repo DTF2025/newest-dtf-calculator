@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM Analytics - DTF Designs</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='ui-dramatic-enhancements.css') }}" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="dtf-admin-body">
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar Navigation -->
+            <nav class="col-md-3 col-lg-2 d-md-block bg-dark sidebar collapse">
+                <div class="position-sticky pt-3">
+                    <div class="sidebar-brand">
+                        <h4 class="text-white">DTF CRM</h4>
+                        <p class="text-muted small">Customer Management System</p>
+                    </div>
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link text-light" href="{{ url_for('crm_dashboard') }}">
+                                <i class="fas fa-tachometer-alt"></i> CRM Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-light" href="{{ url_for('crm_leads') }}">
+                                <i class="fas fa-users"></i> Lead Management
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-light" href="{{ url_for('crm_deals') }}">
+                                <i class="fas fa-handshake"></i> Deal Pipeline
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-light" href="{{ url_for('crm_tasks') }}">
+                                <i class="fas fa-tasks"></i> Task Management
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-light" href="{{ url_for('crm_interactions') }}">
+                                <i class="fas fa-comments"></i> Interactions
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white active" href="{{ url_for('crm_analytics') }}">
+                                <i class="fas fa-chart-line"></i> CRM Analytics
+                            </a>
+                        </li>
+                        <hr class="text-light">
+                        <li class="nav-item">
+                            <a class="nav-link text-light" href="{{ url_for('admin_home') }}">
+                                <i class="fas fa-arrow-left"></i> Back to Admin
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+            <!-- Main Content -->
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                    <h1 class="h2 text-white">CRM Analytics & Reports</h1>
+                    <div class="btn-toolbar mb-2 mb-md-0">
+                        <div class="btn-group me-2">
+                            <button class="btn btn-outline-light btn-sm">
+                                <i class="fas fa-download"></i> Export Report
+                            </button>
+                            <button class="btn btn-outline-light btn-sm">
+                                <i class="fas fa-calendar"></i> Date Range
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Flash Messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <div class="alert-container">
+                            {% for category, message in messages %}
+                                <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+
+                <!-- Lead Source Analytics -->
+                <div class="row mb-4">
+                    <div class="col-lg-6">
+                        <div class="card dtf-card shadow">
+                            <div class="card-header">
+                                <h5 class="mb-0">Lead Sources</h5>
+                            </div>
+                            <div class="card-body">
+                                <canvas id="leadSourceChart" width="400" height="200"></canvas>
+                                <div class="mt-3">
+                                    {% if analytics.lead_sources %}
+                                        <div class="row">
+                                            {% for source in analytics.lead_sources %}
+                                                <div class="col-6 mb-2">
+                                                    <div class="d-flex justify-content-between">
+                                                        <span class="small">{{ source[0].replace('_', ' ').title() }}</span>
+                                                        <span class="small fw-bold">{{ source[1] }}</span>
+                                                    </div>
+                                                </div>
+                                            {% endfor %}
+                                        </div>
+                                    {% else %}
+                                        <p class="text-muted text-center">No lead source data available</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="card dtf-card shadow">
+                            <div class="card-header">
+                                <h5 class="mb-0">Conversion Rates by Source</h5>
+                            </div>
+                            <div class="card-body">
+                                <canvas id="conversionChart" width="400" height="200"></canvas>
+                                <div class="mt-3">
+                                    {% if analytics.conversion_by_source %}
+                                        {% for conversion in analytics.conversion_by_source %}
+                                            <div class="mb-2">
+                                                <div class="d-flex justify-content-between small">
+                                                    <span>{{ conversion[0].replace('_', ' ').title() }}</span>
+                                                    <span>{{ "{:.1f}%".format((conversion[2]/conversion[1]*100) if conversion[1] > 0 else 0) }}</span>
+                                                </div>
+                                                <div class="progress" style="height: 5px;">
+                                                    <div class="progress-bar bg-success" style="width: {{ (conversion[2]/conversion[1]*100) if conversion[1] > 0 else 0 }}%"></div>
+                                                </div>
+                                            </div>
+                                        {% endfor %}
+                                    {% else %}
+                                        <p class="text-muted text-center">No conversion data available</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Deal Pipeline Analytics -->
+                <div class="row mb-4">
+                    <div class="col-lg-8">
+                        <div class="card dtf-card shadow">
+                            <div class="card-header">
+                                <h5 class="mb-0">Sales Pipeline Stages</h5>
+                            </div>
+                            <div class="card-body">
+                                <canvas id="pipelineChart" width="400" height="200"></canvas>
+                                <div class="mt-3 row">
+                                    {% if analytics.deal_stages %}
+                                        {% for stage in analytics.deal_stages %}
+                                            <div class="col-lg-4 col-md-6 mb-3">
+                                                <div class="text-center">
+                                                    <div class="h5 text-primary">{{ stage[1] or 0 }}</div>
+                                                    <div class="small text-muted">{{ stage[0].replace('_', ' ').title() }}</div>
+                                                    <div class="small">${{ "{:,.0f}".format(stage[2] or 0) }}</div>
+                                                </div>
+                                            </div>
+                                        {% endfor %}
+                                    {% else %}
+                                        <p class="text-muted text-center">No pipeline data available</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="card dtf-card shadow">
+                            <div class="card-header">
+                                <h5 class="mb-0">User Performance</h5>
+                            </div>
+                            <div class="card-body">
+                                {% if analytics.user_performance %}
+                                    {% for user in analytics.user_performance %}
+                                        <div class="mb-3 pb-2 border-bottom">
+                                            <div class="fw-bold">{{ user[0] }} {{ user[1] }}</div>
+                                            <div class="small text-muted">
+                                                <div class="d-flex justify-content-between">
+                                                    <span>Leads:</span>
+                                                    <span class="fw-bold">{{ user[2] or 0 }}</span>
+                                                </div>
+                                                <div class="d-flex justify-content-between">
+                                                    <span>Deals:</span>
+                                                    <span class="fw-bold">{{ user[3] or 0 }}</span>
+                                                </div>
+                                                <div class="d-flex justify-content-between">
+                                                    <span>Pipeline:</span>
+                                                    <span class="fw-bold">${{ "{:,.0f}".format(user[4] or 0) }}</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                {% else %}
+                                    <p class="text-muted">No user performance data available</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Monthly Trends -->
+                <div class="row mb-4">
+                    <div class="col-lg-6">
+                        <div class="card dtf-card shadow">
+                            <div class="card-header">
+                                <h5 class="mb-0">Monthly Lead Trends</h5>
+                            </div>
+                            <div class="card-body">
+                                <canvas id="monthlyLeadsChart" width="400" height="300"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="card dtf-card shadow">
+                            <div class="card-header">
+                                <h5 class="mb-0">Monthly Deal Value Trends</h5>
+                            </div>
+                            <div class="card-body">
+                                <canvas id="monthlyDealsChart" width="400" height="300"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CRM Health Metrics -->
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card dtf-card shadow">
+                            <div class="card-header">
+                                <h5 class="mb-0">CRM Health Metrics</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-lg-3 col-md-6 mb-4">
+                                        <div class="text-center">
+                                            <div class="h3 text-primary">
+                                                {{ "{:.1f}%".format((analytics.conversion_by_source|sum(attribute='2') / analytics.conversion_by_source|sum(attribute='1') * 100) if analytics.conversion_by_source and analytics.conversion_by_source|sum(attribute='1') > 0 else 0) }}
+                                            </div>
+                                            <div class="text-muted">Overall Conversion Rate</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-3 col-md-6 mb-4">
+                                        <div class="text-center">
+                                            <div class="h3 text-success">
+                                                ${{ "{:,.0f}".format(analytics.deal_stages|selectattr('0', 'equalto', 'closed_won')|map(attribute='2')|first or 0) }}
+                                            </div>
+                                            <div class="text-muted">Total Revenue Won</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-3 col-md-6 mb-4">
+                                        <div class="text-center">
+                                            <div class="h3 text-info">
+                                                ${{ "{:,.0f}".format(analytics.deal_stages|rejectattr('0', 'in', ['closed_won', 'closed_lost'])|map(attribute='2')|sum or 0) }}
+                                            </div>
+                                            <div class="text-muted">Active Pipeline Value</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-3 col-md-6 mb-4">
+                                        <div class="text-center">
+                                            <div class="h3 text-warning">
+                                                {{ "{:.1f}%".format((analytics.deal_stages|selectattr('0', 'equalto', 'closed_won')|map(attribute='1')|first or 0) / (analytics.deal_stages|map(attribute='1')|sum or 1) * 100) }}
+                                            </div>
+                                            <div class="text-muted">Win Rate</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="alert alert-info">
+                                    <h6 class="alert-heading">CRM Insights:</h6>
+                                    <ul class="mb-0">
+                                        <li>Focus on lead sources with highest conversion rates</li>
+                                        <li>Review deals in negotiation stage for acceleration opportunities</li>
+                                        <li>Ensure regular follow-ups to maintain pipeline velocity</li>
+                                        <li>Monitor user performance metrics for coaching opportunities</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Chart.js configuration
+        Chart.defaults.color = '#ffffff';
+        Chart.defaults.borderColor = 'rgba(255, 255, 255, 0.1)';
+        Chart.defaults.backgroundColor = 'rgba(255, 255, 255, 0.1)';
+
+        // Lead Sources Pie Chart
+        {% if analytics.lead_sources %}
+            const leadSourceCtx = document.getElementById('leadSourceChart').getContext('2d');
+            new Chart(leadSourceCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: [{% for source in analytics.lead_sources %}'{{ source[0].replace("_", " ").title() }}'{% if not loop.last %},{% endif %}{% endfor %}],
+                    datasets: [{
+                        data: [{% for source in analytics.lead_sources %}{{ source[1] }}{% if not loop.last %},{% endif %}{% endfor %}],
+                        backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        {% endif %}
+
+        // Conversion Rates Bar Chart
+        {% if analytics.conversion_by_source %}
+            const conversionCtx = document.getElementById('conversionChart').getContext('2d');
+            new Chart(conversionCtx, {
+                type: 'bar',
+                data: {
+                    labels: [{% for conv in analytics.conversion_by_source %}'{{ conv[0].replace("_", " ").title() }}'{% if not loop.last %},{% endif %}{% endfor %}],
+                    datasets: [{
+                        label: 'Conversion Rate (%)',
+                        data: [{% for conv in analytics.conversion_by_source %}{{ (conv[2]/conv[1]*100) if conv[1] > 0 else 0 }}{% if not loop.last %},{% endif %}{% endfor %}],
+                        backgroundColor: 'rgba(54, 162, 235, 0.8)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100
+                        }
+                    }
+                }
+            });
+        {% endif %}
+
+        // Pipeline Stages Chart
+        {% if analytics.deal_stages %}
+            const pipelineCtx = document.getElementById('pipelineChart').getContext('2d');
+            new Chart(pipelineCtx, {
+                type: 'bar',
+                data: {
+                    labels: [{% for stage in analytics.deal_stages %}'{{ stage[0].replace("_", " ").title() }}'{% if not loop.last %},{% endif %}{% endfor %}],
+                    datasets: [{
+                        label: 'Deal Count',
+                        data: [{% for stage in analytics.deal_stages %}{{ stage[1] or 0 }}{% if not loop.last %},{% endif %}{% endfor %}],
+                        backgroundColor: 'rgba(75, 192, 192, 0.8)',
+                        yAxisID: 'y'
+                    }, {
+                        label: 'Value ($)',
+                        data: [{% for stage in analytics.deal_stages %}{{ stage[2] or 0 }}{% if not loop.last %},{% endif %}{% endfor %}],
+                        backgroundColor: 'rgba(255, 99, 132, 0.8)',
+                        yAxisID: 'y1'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            grid: {
+                                drawOnChartArea: false,
+                            },
+                        }
+                    }
+                }
+            });
+        {% endif %}
+
+        // Monthly Leads Trend
+        {% if analytics.monthly_leads %}
+            const monthlyLeadsCtx = document.getElementById('monthlyLeadsChart').getContext('2d');
+            new Chart(monthlyLeadsCtx, {
+                type: 'line',
+                data: {
+                    labels: [{% for month in analytics.monthly_leads %}'{{ month[0].strftime("%Y-%m") if month[0] else "N/A" }}'{% if not loop.last %},{% endif %}{% endfor %}],
+                    datasets: [{
+                        label: 'New Leads',
+                        data: [{% for month in analytics.monthly_leads %}{{ month[1] or 0 }}{% if not loop.last %},{% endif %}{% endfor %}],
+                        borderColor: 'rgb(75, 192, 192)',
+                        backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        {% endif %}
+
+        // Monthly Deals Value Trend
+        {% if analytics.monthly_deals %}
+            const monthlyDealsCtx = document.getElementById('monthlyDealsChart').getContext('2d');
+            new Chart(monthlyDealsCtx, {
+                type: 'line',
+                data: {
+                    labels: [{% for month in analytics.monthly_deals %}'{{ month[0].strftime("%Y-%m") if month[0] else "N/A" }}'{% if not loop.last %},{% endif %}{% endfor %}],
+                    datasets: [{
+                        label: 'Deal Value ($)',
+                        data: [{% for month in analytics.monthly_deals %}{{ month[2] or 0 }}{% if not loop.last %},{% endif %}{% endfor %}],
+                        borderColor: 'rgb(255, 99, 132)',
+                        backgroundColor: 'rgba(255, 99, 132, 0.2)',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            ticks: {
+                                callback: function(value) {
+                                    return '$' + value.toLocaleString();
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        {% endif %}
+    </script>
+</body>
+</html>

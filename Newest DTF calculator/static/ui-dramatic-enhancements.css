@@ -1,0 +1,339 @@
+/* CLEAN PROFESSIONAL THEME - READABLE AND FOCUSED */
+/* Simple, clean design with excellent text readability */
+
+/* Clean gradient background */
+body {
+  background: linear-gradient(135deg, #1a1d29 0%, #2c3e50 100%) !important;
+  color: #ffffff !important;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif !important;
+}
+
+/* Remove all background animations and distractions */
+body::before {
+  display: none;
+}
+
+/* Clean card styling with excellent readability */
+.card, .calculator-card {
+  background: rgba(52, 73, 94, 0.95) !important;
+  border: 1px solid #5a6c7d !important;
+  border-radius: 8px !important;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2) !important;
+  transition: all 0.3s ease !important;
+  color: #ffffff !important;
+}
+
+.card:hover, .calculator-card:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3) !important;
+  border-color: #3498db !important;
+}
+
+.card::before, .calculator-card::before {
+  display: none;
+}
+
+/* Remove all electric border animations */
+@keyframes electric-border {
+  /* Animation disabled */
+}
+
+/* Clean button styling */
+.btn {
+  background: #3498db !important;
+  border: 1px solid #2980b9 !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  border-radius: 6px !important;
+  padding: 8px 16px !important;
+  transition: all 0.2s ease !important;
+  box-shadow: none !important;
+}
+
+.btn::before {
+  display: none;
+}
+
+.btn:hover {
+  background: #2980b9 !important;
+  transform: none !important;
+  border-color: #1f5f8b !important;
+  box-shadow: 0 2px 8px rgba(52, 152, 219, 0.3) !important;
+  text-shadow: none !important;
+  color: #ffffff !important;
+}
+
+/* Specific button colors for better readability */
+.btn-primary {
+  background: #3498db !important;
+  border-color: #2980b9 !important;
+  color: #ffffff !important;
+}
+
+.btn-primary:hover {
+  background: #2980b9 !important;
+  border-color: #1f5f8b !important;
+  color: #ffffff !important;
+}
+
+.btn-success {
+  background: #27ae60 !important;
+  border-color: #229954 !important;
+  color: #ffffff !important;
+}
+
+.btn-success:hover {
+  background: #229954 !important;
+  border-color: #1e8449 !important;
+  color: #ffffff !important;
+}
+
+.btn-danger {
+  background: #e74c3c !important;
+  border-color: #c0392b !important;
+  color: #ffffff !important;
+}
+
+.btn-danger:hover {
+  background: #c0392b !important;
+  border-color: #a93226 !important;
+  color: #ffffff !important;
+}
+
+.btn-warning {
+  background: #f39c12 !important;
+  border-color: #d68910 !important;
+  color: #ffffff !important;
+}
+
+.btn-warning:hover {
+  background: #d68910 !important;
+  border-color: #b7950b !important;
+  color: #ffffff !important;
+}
+
+.btn-info {
+  background: #17a2b8 !important;
+  border-color: #138496 !important;
+  color: #ffffff !important;
+}
+
+.btn-info:hover {
+  background: #138496 !important;
+  border-color: #10707f !important;
+  color: #ffffff !important;
+}
+
+.btn-secondary {
+  background: #6c757d !important;
+  border-color: #5a6268 !important;
+  color: #ffffff !important;
+}
+
+.btn-secondary:hover {
+  background: #5a6268 !important;
+  border-color: #4e555b !important;
+  color: #ffffff !important;
+}
+
+/* Clean text styles for excellent readability */
+h1, h2, h3, h4, h5, h6 {
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  text-shadow: none !important;
+}
+
+p, span, div, label, .form-label {
+  color: #ecf0f1 !important;
+  text-shadow: none !important;
+}
+
+.text-muted {
+  color: #bdc3c7 !important;
+}
+
+/* Form elements with better contrast */
+.form-control, .form-select {
+  background: rgba(44, 62, 80, 0.8) !important;
+  border: 1px solid #5a6c7d !important;
+  color: #ffffff !important;
+  border-radius: 6px !important;
+}
+
+.form-control:focus, .form-select:focus {
+  background: rgba(44, 62, 80, 0.9) !important;
+  border-color: #3498db !important;
+  box-shadow: 0 0 0 0.2rem rgba(52, 152, 219, 0.25) !important;
+  color: #ffffff !important;
+}
+
+.form-control::placeholder {
+  color: #bdc3c7 !important;
+}
+
+/* Table styling for better readability */
+.table {
+  color: #ffffff !important;
+}
+
+.table th {
+  color: #ffffff !important;
+  background: rgba(44, 62, 80, 0.8) !important;
+  border-color: #5a6c7d !important;
+}
+
+.table td {
+  color: #ecf0f1 !important;
+  border-color: #5a6c7d !important;
+}
+
+.table-striped tbody tr:nth-of-type(odd) {
+  background: rgba(44, 62, 80, 0.3) !important;
+}
+
+.table-hover tbody tr:hover {
+  background: rgba(52, 152, 219, 0.1) !important;
+}
+
+/* Alert styling for better contrast */
+.alert {
+  border-radius: 6px !important;
+  border-width: 1px !important;
+}
+
+.alert-info {
+  background: rgba(23, 162, 184, 0.2) !important;
+  border-color: #17a2b8 !important;
+  color: #ffffff !important;
+}
+
+.alert-success {
+  background: rgba(39, 174, 96, 0.2) !important;
+  border-color: #27ae60 !important;
+  color: #ffffff !important;
+}
+
+.alert-warning {
+  background: rgba(243, 156, 18, 0.2) !important;
+  border-color: #f39c12 !important;
+  color: #ffffff !important;
+}
+
+.alert-danger {
+  background: rgba(231, 76, 60, 0.2) !important;
+  border-color: #e74c3c !important;
+  color: #ffffff !important;
+}
+
+/* Badge styling for better readability */
+.badge {
+  font-weight: 500 !important;
+  padding: 0.35em 0.65em !important;
+}
+
+/* Navigation and sidebar styling */
+.sidebar {
+  background: rgba(44, 62, 80, 0.95) !important;
+}
+
+.nav-link {
+  color: #bdc3c7 !important;
+  transition: all 0.2s ease !important;
+}
+
+.nav-link:hover {
+  color: #ffffff !important;
+  background: rgba(52, 152, 219, 0.1) !important;
+}
+
+.nav-link.active {
+  color: #ffffff !important;
+  background: rgba(52, 152, 219, 0.2) !important;
+}
+
+/* Remove all pulsing and distracting animations */
+@keyframes blood-pulse {
+  /* Animation disabled */
+}
+
+@keyframes ui-float {
+  /* Animation disabled */
+}
+
+/* Clean professional styling for specific DTF components */
+.dtf-card {
+  background: rgba(52, 73, 94, 0.95) !important;
+  border: 1px solid #5a6c7d !important;
+  color: #ffffff !important;
+}
+
+.dtf-admin-body {
+  background: linear-gradient(135deg, #1a1d29 0%, #2c3e50 100%) !important;
+  color: #ffffff !important;
+}
+
+/* Border utilities for consistency */
+.border-left-primary { border-left: 4px solid #3498db !important; }
+.border-left-success { border-left: 4px solid #27ae60 !important; }
+.border-left-info { border-left: 4px solid #17a2b8 !important; }
+.border-left-warning { border-left: 4px solid #f39c12 !important; }
+.border-left-danger { border-left: 4px solid #e74c3c !important; }
+
+/* Text color utilities */
+.text-primary { color: #3498db !important; }
+.text-success { color: #27ae60 !important; }
+.text-info { color: #17a2b8 !important; }
+.text-warning { color: #f39c12 !important; }
+.text-danger { color: #e74c3c !important; }
+.text-white { color: #ffffff !important; }
+.text-light { color: #ecf0f1 !important; }
+.text-gray-800 { color: #ecf0f1 !important; }
+.text-gray-500 { color: #bdc3c7 !important; }
+.text-gray-400 { color: #95a5a6 !important; }
+.text-gray-300 { color: #7f8c8d !important; }
+
+/* Clean progress bar styling */
+.progress {
+  background: rgba(44, 62, 80, 0.5) !important;
+}
+
+.progress-bar {
+  font-weight: 500 !important;
+}
+
+/* Remove all complex animations and effects */
+* {
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
+}
+
+*:not(.btn):not(.card):not(.calculator-card) {
+  transition-duration: 0.2s !important;
+}
+
+/* Ensure excellent readability on all interactive elements */
+a {
+  color: #3498db !important;
+  text-decoration: none !important;
+}
+
+a:hover {
+  color: #5dade2 !important;
+}
+
+/* Clean modal styling */
+.modal-content {
+  background: rgba(52, 73, 94, 0.98) !important;
+  border: 1px solid #5a6c7d !important;
+  color: #ffffff !important;
+}
+
+.modal-header {
+  border-bottom: 1px solid #5a6c7d !important;
+}
+
+.modal-footer {
+  border-top: 1px solid #5a6c7d !important;
+}

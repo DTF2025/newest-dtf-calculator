@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>💼 DTF Designs Partner Portal 💼</title>
+    <link href="https://cdn.replit.com/agent/bootstrap-agent-dark-theme.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='ui-enhancements.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='ui-dramatic-enhancements.css') }}">
+    <style>
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        @keyframes sparkle {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.1) rotate(5deg); }
+        }
+        .fade-in { animation: fadeInUp 0.8s ease-out; }
+        .partner-hero { background: linear-gradient(135deg, #000000 0%, #333333 100%); padding: 3rem 0; margin: -2rem -15px 2rem -15px; border-bottom: 3px solid #666666; }
+        .discount-badge { animation: sparkle 3s infinite; background: linear-gradient(45deg, #28a745, #20c997); }
+        
+        body {
+            background: linear-gradient(135deg, #2c2c2c 0%, #1a1a1a 100%);
+            color: white;
+            min-height: 100vh;
+        }
+        .calculator-card {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+        .calculator-card:hover {
+            transform: translateY(-5px);
+            border-color: #ffc107;
+            box-shadow: 0 10px 30px rgba(255, 193, 7, 0.3);
+        }
+        .calculator-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: #ffc107;
+        }
+        .btn-calculator {
+            width: 100%;
+            padding: 1rem;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+        .btn-calculator:hover {
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+    <div class="partner-hero text-center text-white">
+        <div class="container">
+            <div class="fade-in">
+                <img src="{{ url_for('static', filename='images/dtf-logo.png') }}" alt="DTF Designs Logo" class="img-fluid mb-3" style="max-width: 400px; height: auto; filter: drop-shadow(0 5px 15px rgba(0,0,0,0.3));">
+                <h1 class="display-4 fw-bold mb-3">💼 Partner Portal 💼</h1>
+                <div class="badge discount-badge fs-5 px-4 py-2 mb-3">🎉 {{ result.partner_discount if result and result.partner_discount else '20' }}% Partner Discount Applied! 🎉</div>
+                <p class="lead mb-4">Exclusive wholesale pricing for our valued partners!</p>
+                <div class="d-flex justify-content-center gap-3">
+                    <a href="{{ url_for('admin_login') }}" class="btn btn-outline-light"><i class="fas fa-user-shield"></i> Admin Portal</a>
+                    <a href="{{ url_for('partner_logout') }}" class="btn btn-danger"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Calculator Selection -->
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <h3 class="text-center mb-5">Choose Your Calculator - Partner Pricing</h3>
+                
+                <div class="row g-4">
+                    {% for category in categories %}
+                        {% if category == 'Apparel' %}
+                        <div class="col-md-6 col-lg-4">
+                            <div class="calculator-card text-center">
+                                <div class="calculator-icon">
+                                    <i class="fas fa-tshirt"></i>
+                                </div>
+                                <h4 class="mb-3">Apparel Calculator</h4>
+                                <p class="text-muted mb-4">T-shirts, hoodies, tank tops and more with DTF printing</p>
+                                <a href="{{ url_for('partner_calculator', category='Apparel') }}" class="btn btn-warning btn-calculator">
+                                    <i class="fas fa-calculator me-2"></i>Get Partner Quote
+                                </a>
+                            </div>
+                        </div>
+                        {% elif category == 'Banner' %}
+                        <div class="col-md-6 col-lg-4">
+                            <div class="calculator-card text-center">
+                                <div class="calculator-icon">
+                                    <i class="fas fa-flag"></i>
+                                </div>
+                                <h4 class="mb-3">Banner Calculator</h4>
+                                <p class="text-muted mb-4">Professional vinyl banners for events and advertising</p>
+                                <a href="{{ url_for('partner_calculator', category='Banner') }}" class="btn btn-success btn-calculator">
+                                    <i class="fas fa-calculator me-2"></i>Get Partner Quote
+                                </a>
+                            </div>
+                        </div>
+                        {% elif category == 'Custom Stickers' %}
+                        <div class="col-md-6 col-lg-4">
+                            <div class="calculator-card text-center">
+                                <div class="calculator-icon">
+                                    <i class="fas fa-tags"></i>
+                                </div>
+                                <h4 class="mb-3">Sticker Calculator</h4>
+                                <p class="text-muted mb-4">Custom die-cut stickers with premium materials</p>
+                                <a href="{{ url_for('sticker_calculator') }}" class="btn btn-danger btn-calculator">
+                                    <i class="fas fa-calculator me-2"></i>Get Partner Quote
+                                </a>
+                            </div>
+                        </div>
+                        {% elif category == 'Yard Signs' %}
+                        <div class="col-md-6 col-lg-4">
+                            <div class="calculator-card text-center">
+                                <div class="calculator-icon">
+                                    <i class="fas fa-sign"></i>
+                                </div>
+                                <h4 class="mb-3">Yard Sign Calculator</h4>
+                                <p class="text-muted mb-4">Corrugated plastic signs for real estate and campaigns</p>
+                                <a href="{{ url_for('yard_sign_calculator') }}" class="btn btn-info btn-calculator">
+                                    <i class="fas fa-calculator me-2"></i>Get Partner Quote
+                                </a>
+                            </div>
+                        </div>
+                        {% elif category == 'Poster' %}
+                        <div class="col-md-6 col-lg-4">
+                            <div class="calculator-card text-center">
+                                <div class="calculator-icon">
+                                    <i class="fas fa-image"></i>
+                                </div>
+                                <h4 class="mb-3">Poster Calculator</h4>
+                                <p class="text-muted mb-4">High-quality posters for displays and presentations</p>
+                                <a href="{{ url_for('poster_calculator') }}" class="btn btn-secondary btn-calculator">
+                                    <i class="fas fa-calculator me-2"></i>Get Partner Quote
+                                </a>
+                            </div>
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+
+                <div class="text-center mt-5">
+                    <div class="alert alert-warning" role="alert">
+                        <small><i class="fas fa-handshake me-1"></i>Partner exclusive pricing applied automatically. Final pricing subject to artwork review.</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- STICKER CALCULATOR FORM -->
+        {% if selected_category == 'Custom Stickers' %}
+        <div class="container py-5">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="card" style="background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 15px; backdrop-filter: blur(10px);">
+                        <div class="card-body">
+                            <h4 class="card-title text-warning mb-4">
+                                <i class="fas fa-tags me-2"></i>Partner Sticker Calculator
+                            </h4>
+                            
+                            {% if error %}
+                            <div class="alert alert-danger" role="alert">
+                                <i class="fas fa-exclamation-triangle me-2"></i>{{ error }}
+                            </div>
+                            {% endif %}
+                            
+                            <form method="POST" action="{{ url_for('partner_calculator') }}">
+                                <input type="hidden" name="category" value="Custom Stickers">
+                                
+                                <div class="row g-3 mb-3">
+                                    <div class="col-md-6">
+                                        <label for="material_id" class="form-label">Material</label>
+                                        <select name="material_id" id="material_id" class="form-select" required>
+                                            <option value="">Select Material</option>
+                                            {% if sticker_materials %}
+                                            {% for material in sticker_materials %}
+                                            <option value="{{ material.id }}" 
+                                                    data-multiplier="{{ material.price_multiplier }}"
+                                                    {% if form_data.get('material_id') == material.id|string %}selected{% endif %}>
+                                                {{ material.name }}
+                                            </option>
+                                            {% endfor %}
+                                            {% endif %}
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="shape_id" class="form-label">Shape</label>
+                                        <select name="shape_id" id="shape_id" class="form-select" required>
+                                            <option value="">Select Shape</option>
+                                            {% if sticker_shapes %}
+                                            {% for shape in sticker_shapes %}
+                                            <option value="{{ shape.id }}" 
+                                                    data-multiplier="{{ shape.price_multiplier }}"
+                                                    {% if form_data.get('shape_id') == shape.id|string %}selected{% endif %}>
+                                                {{ shape.name }}
+                                            </option>
+                                            {% endfor %}
+                                            {% endif %}
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="row g-3 mb-3">
+                                    <div class="col-md-6">
+                                        <label for="finish_id" class="form-label">Finish</label>
+                                        <select name="finish_id" id="finish_id" class="form-select" required>
+                                            <option value="">Select Finish</option>
+                                            {% if sticker_finishes %}
+                                            {% for finish in sticker_finishes %}
+                                            <option value="{{ finish.id }}" 
+                                                    data-multiplier="{{ finish.price_multiplier }}"
+                                                    {% if form_data.get('finish_id') == finish.id|string %}selected{% endif %}>
+                                                {{ finish.name }}
+                                            </option>
+                                            {% endfor %}
+                                            {% endif %}
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="size_id" class="form-label">Size</label>
+                                        <select name="size_id" id="size_id" class="form-select" required onchange="toggleCustomSize(); updateStickerPricing();">
+                                            <option value="">Select Size</option>
+                                            {% if sticker_sizes %}
+                                            {% for size in sticker_sizes %}
+                                            <option value="{% if size.is_custom %}custom{% else %}{{ size.id }}{% endif %}"
+                                                    {% if form_data.get('size_id') == size.id|string or (form_data.get('size_id') == 'custom' and size.is_custom) %}selected{% endif %}>
+                                                {% if size.is_custom %}
+                                                    Custom Size...
+                                                {% else %}
+                                                    {{ size.width_inches|int }}"×{{ size.height_inches|int }}"
+                                                {% endif %}
+                                            </option>
+                                            {% endfor %}
+                                            {% endif %}
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div id="customSizeSection" style="display: none;" class="row g-3 mb-3">
+                                    <div class="col-md-6">
+                                        <label for="custom_width" class="form-label">Width (inches)</label>
+                                        <input type="number" step="0.1" min="0.5" max="12" name="custom_width" id="custom_width" 
+                                               value="{{ form_data.get('custom_width', '') }}" class="form-control" placeholder="Width">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="custom_height" class="form-label">Height (inches)</label>
+                                        <input type="number" step="0.1" min="0.5" max="12" name="custom_height" id="custom_height" 
+                                               value="{{ form_data.get('custom_height', '') }}" class="form-control" placeholder="Height">
+                                    </div>
+                                </div>
+                                
+                                <div class="row g-3 mb-3">
+                                    <div class="col-md-4">
+                                        <label for="qty" class="form-label">Quantity</label>
+                                        <select name="qty" id="qty" class="form-select" required>
+                                        <option value="">Choose Your Quantity...</option>
+                                        <!-- NO STATIC PRICING DATA - LOADED DYNAMICALLY ONLY -->
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="d-grid">
+                                    <button type="submit" class="btn btn-danger btn-lg">
+                                        <i class="fas fa-calculator me-2"></i>Get Partner Quote
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <script>
+            function toggleCustomSize() {
+                const sizeSelect = document.getElementById('size_id');
+                const customSizeSection = document.getElementById('customSizeSection');
+                
+                if (sizeSelect && customSizeSection) {
+                    if (sizeSelect.value === 'custom') {
+                        customSizeSection.style.display = 'block';
+                    } else {
+                        customSizeSection.style.display = 'none';
+                    }
+                }
+            }
+
+            async function updateStickerPricing() {
+                const sizeSelect = document.getElementById('size_id');
+                const qtySelect = document.getElementById('qty');
+                
+                console.log('updateStickerPricing called!');
+                console.log('sizeSelect value:', sizeSelect?.value);
+                
+                if (!sizeSelect || !qtySelect || !sizeSelect.value || sizeSelect.value === 'custom') {
+                    console.log('Early return - missing elements or custom size');
+                    return;
+                }
+                
+                try {
+                    const selectedOption = sizeSelect.options[sizeSelect.selectedIndex];
+                    if (!selectedOption) return;
+                    
+                    // Use the size_id value directly as the API key (no need to parse text)
+                    const sizeKey = sizeSelect.value;
+                    console.log(`Using size ID: ${sizeKey}`);
+                    
+                    const response = await fetch(`/api/sticker-pricing/${sizeKey}?_=${Date.now()}`, {
+                        headers: { 'Cache-Control': 'no-cache' }
+                    });
+                    
+                    const data = await response.json();
+                    if (data.success) {
+                        // Remember selected quantity to preserve it
+                        const selectedQty = "{{ form_data.get('qty', '') }}";
+                        
+                        // Clear existing options
+                        qtySelect.innerHTML = '<option value="">Select Quantity...</option>';
+                        
+                        // Add new pricing options - NO PRICES ALLOWED
+                        data.pricing.forEach(option => {
+                            const optionElement = document.createElement('option');
+                            optionElement.value = option.quantity;
+                            optionElement.textContent = option.display; // Should be "100 pcs (- 10%)" format
+                            
+                            // Preserve selected value from form data
+                            if (selectedQty && option.quantity.toString() === selectedQty) {
+                                optionElement.selected = true;
+                            }
+                            
+                            qtySelect.appendChild(optionElement);
+                            console.log('Added option:', option.display);
+                        });
+                        
+                        console.log(`Updated pricing for ${sizeKey} size`);
+                    } else {
+                        console.error('Failed to load pricing:', data.error);
+                    }
+                } catch (error) {
+                    console.error('Error fetching pricing:', error);
+                }
+            }
+
+            // Initialize on page load - NO STATIC PRICING EVER
+            document.addEventListener('DOMContentLoaded', function() {
+                toggleCustomSize();
+                console.log('STICKER CALCULATOR LOADED - NO STATIC PRICES');
+                
+                // Restore quantities if size is already selected
+                const sizeSelect = document.getElementById('size_id');
+                if (sizeSelect && sizeSelect.value) {
+                    updateStickerPricing();
+                }
+            });
+        </script>
+        {% endif %}
+        
+        <!-- BANNER CALCULATOR FORM -->
+        {% if selected_category == 'Banner' %}
+        <div class="container py-5">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="card" style="background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 15px; backdrop-filter: blur(10px);">
+                        <div class="card-body">
+                            <h4 class="card-title text-success mb-4">
+                                <i class="fas fa-flag me-2"></i>Partner Banner Calculator
+                            </h4>
+                            
+                            {% if error %}
+                            <div class="alert alert-danger" role="alert">
+                                <i class="fas fa-exclamation-triangle me-2"></i>{{ error }}
+                            </div>
+                            {% endif %}
+                            
+                            <form method="POST" action="{{ url_for('partner_calculator') }}">
+                                <input type="hidden" name="category" value="Banner">
+                                
+                                <div class="row g-3 mb-3">
+                                    <div class="col-md-6">
+                                        <label for="media_name" class="form-label">Banner Material</label>
+                                        <select name="media_name" id="media_name" class="form-select" required>
+                                            <option value="">Select Material</option>
+                                            <option value="alpha" {% if form_data.get('media_name') == 'alpha' %}selected{% endif %}>ALPHA Premium Matte Frontlit Banner 13oz</option>
+                                            <option value="jetflex" {% if form_data.get('media_name') == 'jetflex' %}selected{% endif %}>JetFlex® FL Gloss White 13oz</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Banner Size <small class="text-muted">(W×H)</small></label>
+                                        <select name="banner_size" class="form-select" id="banner-size-select" onchange="updateBannerSize()">
+                                            <option value="">Select Banner Size...</option>
+                                            <option value="custom" {% if form_data.get('banner_size') == 'custom' %}selected{% endif %}>Custom Size...</option>
+                                            <option value="24x12" {% if form_data.get('banner_size') == '24x12' %}selected{% endif %}>2' × 1' (24"W × 12"H)</option>
+                                            <option value="36x18" {% if form_data.get('banner_size') == '36x18' %}selected{% endif %}>3' × 1.5' (36"W × 18"H)</option>
+                                            <option value="48x24" {% if form_data.get('banner_size') == '48x24' %}selected{% endif %}>4' × 2' (48"W × 24"H)</option>
+                                            <option value="72x24" {% if form_data.get('banner_size') == '72x24' %}selected{% endif %}>6' × 2' (72"W × 24"H)</option>
+                                            <option value="48x36" {% if form_data.get('banner_size') == '48x36' %}selected{% endif %}>4' × 3' (48"W × 36"H)</option>
+                                            <option value="72x36" {% if form_data.get('banner_size') == '72x36' %}selected{% endif %}>6' × 3' (72"W × 36"H)</option>
+                                            <option value="96x36" {% if form_data.get('banner_size') == '96x36' %}selected{% endif %}>8' × 3' (96"W × 36"H)</option>
+                                            <option value="72x48" {% if form_data.get('banner_size') == '72x48' %}selected{% endif %}>6' × 4' (72"W × 48"H)</option>
+                                            <option value="96x48" {% if form_data.get('banner_size') == '96x48' %}selected{% endif %}>8' × 4' (96"W × 48"H)</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="row g-3 mb-3">
+                                    <div class="col-md-3">
+                                        <label for="width_in" class="form-label">Width (inches)</label>
+                                        <input type="number" step="0.01" name="width_in" id="custom-width" value="{{ form_data.get('width_in', '') }}" class="form-control" placeholder="Width" required min="12" max="144">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label for="height_in" class="form-label">Height (inches)</label>
+                                        <input type="number" step="0.01" name="height_in" id="custom-height" value="{{ form_data.get('height_in', '') }}" class="form-control" placeholder="Height" required min="12" max="144">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label for="qty" class="form-label">Quantity</label>
+                                        <input type="number" step="1" min="1" name="qty" value="{{ form_data.get('qty', '') }}" class="form-control" placeholder="Quantity" required>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label for="sides" class="form-label">Print Sides</label>
+                                        <select name="sides" class="form-select">
+                                            <option value="1" {% if form_data.get('sides') == '1' %}selected{% endif %}>Single-sided</option>
+                                            <option value="2" {% if form_data.get('sides') == '2' %}selected{% endif %}>Double-sided</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="d-grid">
+                                    <button type="submit" class="btn btn-success btn-lg">
+                                        <i class="fas fa-calculator me-2"></i>Get Partner Quote
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <script>
+            function updateBannerSize() {
+                const sizeSelect = document.getElementById('banner-size-select');
+                const widthInput = document.getElementById('custom-width');
+                const heightInput = document.getElementById('custom-height');
+                
+                if (sizeSelect && widthInput && heightInput) {
+                    const selectedValue = sizeSelect.value;
+                    
+                    if (selectedValue && selectedValue !== 'custom') {
+                        const dimensions = selectedValue.split('x');
+                        if (dimensions.length === 2) {
+                            widthInput.value = dimensions[0];
+                            heightInput.value = dimensions[1];
+                        }
+                    }
+                }
+            }
+            
+            // Initialize on page load
+            document.addEventListener('DOMContentLoaded', function() {
+                updateBannerSize();
+            });
+        </script>
+        {% endif %}
+        
+        <!-- QUOTE RESULTS SECTION -->
+        {% if result %}
+        <div class="container py-5">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="card" style="background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 15px; backdrop-filter: blur(10px);">
+                        <div class="card-body">
+                            <h4 class="card-title text-success mb-4">
+                                <i class="fas fa-handshake me-2"></i>💼 Your Partner Quote
+                                {% if result.quote_saved %} #{{ result.quote_number }}{% endif %}
+                            </h4>
+                            
+                            {% if selected_category %}
+                                <h6 class="text-muted mb-3">{{ selected_category }} Quote Details</h6>
+                            {% endif %}
+                            
+                            <div class="table-responsive">
+                                <table class="table table-dark table-striped">
+                                    <tbody>
+                                        {% if result.original_cost %}
+                                        <!-- Partner pricing breakdown -->
+                                        <tr>
+                                            <td>Retail Price</td>
+                                            <td class="text-end text-muted"><s>${{ "%.2f"|format(result.original_cost) }}</s></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Partner Discount ({{ result.partner_discount }}%)</td>
+                                            <td class="text-end text-success">-${{ "%.2f"|format(result.savings) }}</td>
+                                        </tr>
+                                        <tr class="table-success">
+                                            <td><strong>🎉 Your Partner Price</strong></td>
+                                            <td class="text-end"><strong>${{ "%.2f"|format(result.total_cost) }}</strong></td>
+                                        </tr>
+                                        <tr>
+                                            <td><small class="text-muted">💡 Suggested Retail Price</small></td>
+                                            <td class="text-end"><small class="text-info">${{ "%.2f"|format(result.suggested_retail) }}</small></td>
+                                        </tr>
+                                        {% elif result.totals and result['totals']['quoted_price'] %}
+                                        <!-- Regular quote structure with savings display -->
+                                        {% if result.original_cost and result.savings %}
+                                        <tr>
+                                            <td>Retail Price</td>
+                                            <td class="text-end text-muted"><s>${{ "%.2f"|format(result.original_cost) }}</s></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Partner Discount ({{ result.partner_discount }}%)</td>
+                                            <td class="text-end text-success">-${{ "%.2f"|format(result.savings) }}</td>
+                                        </tr>
+                                        {% endif %}
+                                        <tr class="table-success">
+                                            <td><strong>🎉 Your Partner Price</strong></td>
+                                            <td class="text-end"><strong>${{ result['totals']['quoted_price'] }}</strong></td>
+                                        </tr>
+                                        {% if result.suggested_retail %}
+                                        <tr>
+                                            <td><small class="text-muted">💡 Suggested Retail Price</small></td>
+                                            <td class="text-end"><small class="text-info">${{ "%.2f"|format(result.suggested_retail) }}</small></td>
+                                        </tr>
+                                        {% endif %}
+                                        {% endif %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            
+                            <div class="alert alert-info mt-3" role="alert">
+                                <i class="fas fa-info-circle me-2"></i>
+                                <small>This partner pricing is exclusive to your account. Final pricing subject to artwork review.</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='ui-interactions.js') }}"></script>
+</body>
+</html>

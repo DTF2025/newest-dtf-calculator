@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Calculator Settings - Admin - DTF Designs</title>
+    <link href="https://cdn.replit.com/agent/bootstrap-agent-dark-theme.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='ui-enhancements.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='ui-dramatic-enhancements.css') }}">
+    <style>
+        body {
+            background: linear-gradient(135deg, #2c2c2c 0%, #1a1a1a 100%);
+            color: white;
+            min-height: 100vh;
+        }
+        .hero-section {
+            background: linear-gradient(135deg, #000000 0%, #333333 100%);
+            padding: 3rem 0;
+            border-bottom: 3px solid #666666;
+        }
+        .calculator-card {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+        .calculator-card.enabled {
+            border-color: #28a745;
+            background: rgba(40, 167, 69, 0.1);
+        }
+        .calculator-card.disabled {
+            border-color: #dc3545;
+            background: rgba(220, 53, 69, 0.1);
+            opacity: 0.7;
+        }
+        .toggle-btn {
+            min-width: 120px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero Section -->
+    <div class="hero-section text-center text-white">
+        <div class="container">
+            <img src="{{ url_for('static', filename='images/dtf-logo.png') }}" alt="DTF Designs Logo" class="img-fluid mb-3" style="max-width: 300px; height: auto;">
+            <h1 class="display-5 fw-bold mb-3">🎛️ Calculator Settings</h1>
+            <p class="lead mb-4">Control which calculators customers can see and use</p>
+            <div class="d-flex justify-content-center gap-3">
+                <a href="{{ url_for('admin_home') }}" class="btn btn-outline-light"><i class="fas fa-arrow-left"></i> Back to Admin</a>
+                <a href="{{ url_for('admin_logout') }}" class="btn btn-danger"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Calculator Settings -->
+    <div class="container py-5">
+        <div class="row">
+            <div class="col-12">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'error' else 'success' }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    {% endfor %}
+                {% endif %}
+                {% endwith %}
+                
+                <div class="card calculator-card mb-4">
+                    <div class="card-body">
+                        <h4 class="card-title text-warning mb-4">
+                            <i class="fas fa-calculator me-2"></i>Customer Calculator Visibility
+                        </h4>
+                        <p class="text-muted mb-4">Enable or disable calculators that appear on the customer portal. Disabled calculators will be hidden from all customers.</p>
+                        
+                        <div class="row g-4">
+                            {% for calculator in calculators %}
+                            <div class="col-md-6 col-lg-4">
+                                <div class="card calculator-card {{ 'enabled' if calculator.enabled_for_customers else 'disabled' }}">
+                                    <div class="card-body text-center">
+                                        <div class="mb-3">
+                                            {% if calculator.calculator_name == 'stickers' %}
+                                                <i class="fas fa-tags fa-3x text-warning"></i>
+                                            {% elif calculator.calculator_name == 'banners' %}
+                                                <i class="fas fa-flag fa-3x text-info"></i>
+                                            {% elif calculator.calculator_name == 'apparel' %}
+                                                <i class="fas fa-tshirt fa-3x text-success"></i>
+                                            {% elif calculator.calculator_name == 'yard_signs' %}
+                                                <i class="fas fa-sign fa-3x text-primary"></i>
+                                            {% elif calculator.calculator_name == 'posters' %}
+                                                <i class="fas fa-image fa-3x text-secondary"></i>
+                                            {% else %}
+                                                <i class="fas fa-calculator fa-3x text-muted"></i>
+                                            {% endif %}
+                                        </div>
+                                        
+                                        <h5 class="card-title">{{ calculator.display_name }}</h5>
+                                        <p class="card-text text-muted small mb-3">{{ calculator.description }}</p>
+                                        
+                                        <div class="mb-3">
+                                            {% if calculator.enabled_for_customers %}
+                                                <span class="badge bg-success fs-6">
+                                                    <i class="fas fa-eye me-1"></i>Visible to Customers
+                                                </span>
+                                            {% else %}
+                                                <span class="badge bg-danger fs-6">
+                                                    <i class="fas fa-eye-slash me-1"></i>Hidden from Customers
+                                                </span>
+                                            {% endif %}
+                                        </div>
+                                        
+                                        <form method="POST" action="{{ url_for('admin_toggle_calculator', calculator_id=calculator.id) }}" style="display: inline;">
+                                            {% if calculator.enabled_for_customers %}
+                                                <button type="submit" class="btn btn-outline-danger toggle-btn">
+                                                    <i class="fas fa-eye-slash me-1"></i>Disable
+                                                </button>
+                                            {% else %}
+                                                <button type="submit" class="btn btn-outline-success toggle-btn">
+                                                    <i class="fas fa-eye me-1"></i>Enable
+                                                </button>
+                                            {% endif %}
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        
+                        <div class="alert alert-info mt-4" role="alert">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <strong>Note:</strong> Changes take effect immediately. Disabled calculators will not appear on the customer portal.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='ui-interactions.js') }}"></script>
+</body>
+</html>

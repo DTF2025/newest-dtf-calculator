@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DTF Designs - Edit Inventory Item</title>
+    <link href="https://cdn.replit.com/agent/bootstrap-agent-dark-theme.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='ui-enhancements.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='ui-dramatic-enhancements.css') }}">
+</head>
+<body>
+    <nav class="navbar navbar-dark bg-dark mb-4">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{{ url_for('admin_home') }}">
+                <i class="fas fa-tachometer-alt me-2"></i>DTF Designs Admin
+            </a>
+            <div>
+                <a href="{{ url_for('admin_home') }}" class="btn btn-outline-light me-2">
+                    <i class="fas fa-home"></i> Dashboard
+                </a>
+                <a href="{{ url_for('admin_logout') }}" class="btn btn-outline-danger">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+        </div>
+    </nav>
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4>✏️ Edit Inventory Item</h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="name" class="form-label">Item Name *</label>
+                                    <input type="text" class="form-control" id="name" name="name" value="{{ item.name }}" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="category" class="form-label">Category *</label>
+                                    <select class="form-select" id="category" name="category" required>
+                                        <option value="">Select Category</option>
+                                        <option value="materials" {% if item.category == 'materials' %}selected{% endif %}>Materials</option>
+                                        <option value="inks" {% if item.category == 'inks' %}selected{% endif %}>Inks</option>
+                                        <option value="supplies" {% if item.category == 'supplies' %}selected{% endif %}>Supplies</option>
+                                        <option value="equipment" {% if item.category == 'equipment' %}selected{% endif %}>Equipment</option>
+                                        <option value="finishing" {% if item.category == 'finishing' %}selected{% endif %}>Finishing</option>
+                                        <option value="other" {% if item.category == 'other' %}selected{% endif %}>Other</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="description" class="form-label">Description</label>
+                            <textarea class="form-control" id="description" name="description" rows="3">{{ item.description or '' }}</textarea>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="unit" class="form-label">Unit *</label>
+                                    <select class="form-select" id="unit" name="unit" required>
+                                        <option value="">Select Unit</option>
+                                        <option value="sqft" {% if item.unit == 'sqft' %}selected{% endif %}>Square Feet</option>
+                                        <option value="gallons" {% if item.unit == 'gallons' %}selected{% endif %}>Gallons</option>
+                                        <option value="pieces" {% if item.unit == 'pieces' %}selected{% endif %}>Pieces</option>
+                                        <option value="rolls" {% if item.unit == 'rolls' %}selected{% endif %}>Rolls</option>
+                                        <option value="boxes" {% if item.unit == 'boxes' %}selected{% endif %}>Boxes</option>
+                                        <option value="bags" {% if item.unit == 'bags' %}selected{% endif %}>Bags</option>
+                                        <option value="bottles" {% if item.unit == 'bottles' %}selected{% endif %}>Bottles</option>
+                                        <option value="lbs" {% if item.unit == 'lbs' %}selected{% endif %}>Pounds</option>
+                                        <option value="each" {% if item.unit == 'each' %}selected{% endif %}>Each</option>
+                                        <option value="ml" {% if item.unit == 'ml' %}selected{% endif %}>Milliliters</option>
+                                        <option value="feet" {% if item.unit == 'feet' %}selected{% endif %}>Feet</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="current_stock" class="form-label">Current Stock *</label>
+                                    <input type="number" class="form-control" id="current_stock" name="current_stock" 
+                                           value="{{ item.current_stock|int }}" step="1" min="0" required 
+                                           oninput="this.value = Math.floor(this.value)">
+                                    <small class="form-text text-muted">✅ You can now edit stock levels directly here!</small>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="cost_per_unit" class="form-label">Cost per Unit *</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">$</span>
+                                        <input type="number" class="form-control" id="cost_per_unit" name="cost_per_unit" 
+                                               value="{{ item.cost_per_unit }}" step="1" min="1" required>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="min_stock" class="form-label">Minimum Stock (Reorder Point) *</label>
+                                    <input type="number" class="form-control" id="min_stock" name="min_stock" 
+                                           value="{{ item.min_stock|int }}" step="1" min="0" required 
+                                           oninput="this.value = Math.floor(this.value)">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="max_stock" class="form-label">Maximum Stock (Optional)</label>
+                                    <input type="number" class="form-control" id="max_stock" name="max_stock" 
+                                           value="{{ item.max_stock|int if item.max_stock else '' }}" step="1" min="0" 
+                                           oninput="this.value = Math.floor(this.value)">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="supplier" class="form-label">Supplier</label>
+                                    <input type="text" class="form-control" id="supplier" name="supplier" value="{{ item.supplier or '' }}">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="supplier_sku" class="form-label">Supplier SKU</label>
+                                    <input type="text" class="form-control" id="supplier_sku" name="supplier_sku" value="{{ item.supplier_sku or '' }}">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="lead_time_days" class="form-label">Lead Time (Days)</label>
+                            <input type="number" class="form-control" id="lead_time_days" name="lead_time_days" 
+                                   value="{{ item.lead_time_days }}" min="0">
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('admin_inventory') }}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Back to Inventory
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Update Item
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='ui-interactions.js') }}"></script>
+</body>
+</html>

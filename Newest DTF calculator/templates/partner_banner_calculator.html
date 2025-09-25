@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Partner Banner Calculator - DTF Designs</title>
+    <link href="https://cdn.replit.com/agent/bootstrap-agent-dark-theme.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='ui-enhancements.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='ui-dramatic-enhancements.css') }}">
+    <style>
+        body {
+            background: linear-gradient(135deg, #2c2c2c 0%, #1a1a1a 100%);
+            color: white;
+            min-height: 100vh;
+        }
+        .calculator-card {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="container-fluid bg-dark border-bottom">
+        <div class="row">
+            <div class="col-12">
+                <nav class="navbar navbar-dark">
+                    <div class="container-fluid">
+                        <a href="{{ url_for('partner_hub') }}" class="btn btn-outline-light btn-sm">
+                            <i class="fas fa-arrow-left me-1"></i>Back to Partner Portal
+                        </a>
+                        <span class="navbar-brand mb-0 h1">
+                            <i class="fas fa-flag me-2"></i>Partner Banner Calculator
+                        </span>
+                        <div class="dropdown">
+                            <button class="btn btn-outline-warning dropdown-toggle btn-sm" type="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-calculator me-1"></i>Switch Calculator
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-dark">
+                                <li><a class="dropdown-item" href="{{ url_for('partner_sticker_calculator') }}"><i class="fas fa-tags me-2"></i>Stickers</a></li>
+                                <li><a class="dropdown-item" href="{{ url_for('partner_apparel_calculator') }}"><i class="fas fa-tshirt me-2"></i>Apparel</a></li>
+                                <li><a class="dropdown-item" href="{{ url_for('partner_poster_calculator') }}"><i class="fas fa-image me-2"></i>Posters</a></li>
+                                <li><a class="dropdown-item" href="{{ url_for('partner_yard_sign_calculator') }}"><i class="fas fa-sign me-2"></i>Yard Signs</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </nav>
+            </div>
+        </div>
+    </div>
+
+    <!-- Calculator Form -->
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card calculator-card">
+                    <div class="card-body">
+                        <h4 class="card-title text-success mb-4">
+                            <i class="fas fa-flag me-2"></i>Partner Banner Calculator
+                            <span class="badge bg-success ms-2">20% Partner Discount</span>
+                        </h4>
+                        
+                        {% if error %}
+                        <div class="alert alert-danger" role="alert">
+                            <i class="fas fa-exclamation-triangle me-2"></i>{{ error }}
+                        </div>
+                        {% endif %}
+                        
+                        <form method="POST" enctype="multipart/form-data">
+                            <!-- Customer Information Section -->
+                            <div class="card mb-4">
+                                <div class="card-header bg-primary text-white">
+                                    <h6 class="mb-0"><i class="fas fa-user me-2"></i>Customer Information</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label for="customer_name" class="form-label">Customer Name *</label>
+                                            <input type="text" name="customer_name" id="customer_name" class="form-control" 
+                                                   value="{{ form_data.get('customer_name', '') }}" required 
+                                                   placeholder="Enter customer's full name">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="customer_email" class="form-label">Customer Email *</label>
+                                            <input type="email" name="customer_email" id="customer_email" class="form-control" 
+                                                   value="{{ form_data.get('customer_email', '') }}" required 
+                                                   placeholder="customer@email.com">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="customer_phone" class="form-label">Customer Phone</label>
+                                            <input type="tel" name="customer_phone" id="customer_phone" class="form-control" 
+                                                   value="{{ form_data.get('customer_phone', '') }}" 
+                                                   placeholder="(555) 123-4567">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="customer_company" class="form-label">Company Name</label>
+                                            <input type="text" name="customer_company" id="customer_company" class="form-control" 
+                                                   value="{{ form_data.get('customer_company', '') }}" 
+                                                   placeholder="Customer's company name">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Product Specifications -->
+                            <div class="card mb-4">
+                                <div class="card-header bg-success text-white">
+                                    <h6 class="mb-0"><i class="fas fa-flag me-2"></i>Banner Specifications</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <label for="media_name" class="form-label">Banner Material</label>
+                                    <select name="media_name" id="media_name" class="form-select" required>
+                                        <option value="">Select Material</option>
+                                        {% for value, name in material_options %}
+                                        <option value="{{ value }}" {% if form_data.get('media_name') == value %}selected{% endif %}>{{ name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Banner Size <small class="text-muted">(W×H)</small></label>
+                                    <select name="banner_size" class="form-select" id="banner-size-select" onchange="updateBannerSize()">
+                                        <option value="">Select Banner Size...</option>
+                                        <option value="custom" {% if form_data.get('banner_size') == 'custom' %}selected{% endif %}>Custom Size...</option>
+                                        <option value="24x12" {% if form_data.get('banner_size') == '24x12' %}selected{% endif %}>2' × 1' (24"W × 12"H)</option>
+                                        <option value="36x18" {% if form_data.get('banner_size') == '36x18' %}selected{% endif %}>3' × 1.5' (36"W × 18"H)</option>
+                                        <option value="48x24" {% if form_data.get('banner_size') == '48x24' %}selected{% endif %}>4' × 2' (48"W × 24"H)</option>
+                                        <option value="72x24" {% if form_data.get('banner_size') == '72x24' %}selected{% endif %}>6' × 2' (72"W × 24"H)</option>
+                                        <option value="48x36" {% if form_data.get('banner_size') == '48x36' %}selected{% endif %}>4' × 3' (48"W × 36"H)</option>
+                                        <option value="72x36" {% if form_data.get('banner_size') == '72x36' %}selected{% endif %}>6' × 3' (72"W × 36"H)</option>
+                                        <option value="96x36" {% if form_data.get('banner_size') == '96x36' %}selected{% endif %}>8' × 3' (96"W × 36"H)</option>
+                                        <option value="72x48" {% if form_data.get('banner_size') == '72x48' %}selected{% endif %}>6' × 4' (72"W × 48"H)</option>
+                                        <option value="96x48" {% if form_data.get('banner_size') == '96x48' %}selected{% endif %}>8' × 4' (96"W × 48"H)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-3">
+                                    <label for="width_in" class="form-label">Width (inches)</label>
+                                    <input type="number" step="0.01" name="width_in" id="custom-width" value="{{ form_data.get('width_in', '') }}" class="form-control" placeholder="Width" required min="12" max="144">
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="height_in" class="form-label">Height (inches)</label>
+                                    <input type="number" step="0.01" name="height_in" id="custom-height" value="{{ form_data.get('height_in', '') }}" class="form-control" placeholder="Height" required min="12" max="144">
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="qty" class="form-label">Quantity</label>
+                                    <input type="number" step="1" min="1" name="qty" value="{{ form_data.get('qty', '') }}" class="form-control" placeholder="Quantity" required>
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="sides" class="form-label">Print Sides</label>
+                                    <select name="sides" class="form-select">
+                                        <option value="">Select Sides...</option>
+                                        <option value="1" {% if form_data.get('sides') == '1' %}selected{% endif %}>Single-sided</option>
+                                        <option value="2" {% if form_data.get('sides') == '2' %}selected{% endif %}>Double-sided</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <label for="hem_opt" class="form-label">Reinforced Edges</label>
+                                    <select name="hem_opt" class="form-select">
+                                        <option value="">Select Hem Option...</option>
+                                        <option value="" {% if form_data.get('hem_opt') == '' or form_data.get('hem_opt') == 'None' %}selected{% endif %}>No Reinforcement</option>
+                                        <option value="All" {% if form_data.get('hem_opt') == 'All' %}selected{% endif %}>All Sides (Recommended)</option>
+                                        <option value="Top&Bottom" {% if form_data.get('hem_opt') == 'Top&Bottom' %}selected{% endif %}>Top & Bottom Only</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="grommets" class="form-label">Grommets</label>
+                                    <input name="grommets" type="number" min="0" max="50" value="{{ form_data.get('grommets', '') }}" class="form-control" placeholder="Number of grommets">
+                                    <small class="text-muted">Recommended for hanging</small>
+                                </div>
+                            </div>
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <label for="rush" class="form-label">Production Time</label>
+                                    <select name="rush" class="form-select">
+                                        <option value="">Select Production Time...</option>
+                                        <option value="Standard" {% if form_data.get('rush') == 'Standard' %}selected{% endif %}>Standard (3-5 days)</option>
+                                        <option value="Rush" {% if form_data.get('rush') == 'Rush' %}selected{% endif %}>Rush (1-2 days) +25%</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="notes" class="form-label">Special Instructions (Optional)</label>
+                                    <textarea name="notes" class="form-control" rows="2" placeholder="Colors, deadline, etc...">{{ form_data.get('notes', '') }}</textarea>
+                                </div>
+                            </div>
+
+                            <!-- Artwork Upload Section -->
+                            <div class="card mb-3">
+                                <div class="card-header">
+                                    <h6 class="mb-0">📎 Upload Artwork Files (Optional)</h6>
+                                </div>
+                                <div class="card-body">
+                                    <input type="file" class="form-control" name="artwork_files" id="artwork_files" 
+                                           accept=".jpg,.jpeg,.png,.gif,.pdf,.svg,.ai,.eps,.psd,.tiff,.bmp" 
+                                           multiple>
+                                    <div class="form-text">
+                                        <i class="fas fa-info-circle me-1"></i>
+                                        Upload your artwork files (JPG, PNG, PDF, AI, SVG, etc.). Multiple files allowed. Max 10MB per file.
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-success btn-lg">
+                                    <i class="fas fa-calculator me-2"></i>Get Partner Quote
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Results Section -->
+                {% if result %}
+                <div class="card calculator-card mt-4">
+                    <div class="card-body">
+                        <h4 class="card-title text-success mb-4">
+                            <i class="fas fa-handshake me-2"></i>💼 Your Partner Quote
+                        </h4>
+                        
+                        <div class="table-responsive">
+                            <table class="table table-dark table-striped mb-0">
+                                <tbody>
+                                    <tr>
+                                        <td><i class="fas fa-store me-2"></i>Customer Price</td>
+                                        <td class="text-end text-muted"><s>${{ "%.2f"|format(result.totals.original_price) }}</s></td>
+                                    </tr>
+                                    <tr class="text-success">
+                                        <td><i class="fas fa-percent me-2"></i><strong>Partner Discount ({{ result.partner_discount_percent }}%)</strong></td>
+                                        <td class="text-end text-success"><strong>-${{ "%.2f"|format(result.totals.partner_discount) }}</strong></td>
+                                    </tr>
+                                    <tr class="table-success">
+                                        <td><i class="fas fa-handshake me-2"></i><strong>🎉 Your Partner Price</strong></td>
+                                        <td class="text-end"><h4 class="text-success mb-0"><strong>${{ "%.2f"|format(result.totals.quoted_price) }}</strong></h4></td>
+                                    </tr>
+                                    <tr>
+                                        <td><small class="text-muted">💡 Suggested Retail Price</small></td>
+                                        <td class="text-end"><small class="text-info">${{ "%.2f"|format(result.suggested_retail) }}</small></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <!-- Order Submission Section -->
+                        <div class="card border-warning mt-4">
+                            <div class="card-header bg-warning text-dark">
+                                <h6 class="mb-0"><i class="fas fa-paper-plane me-2"></i>📋 Submit Order for Review</h6>
+                            </div>
+                            <div class="card-body">
+                                <p class="mb-3">Ready to proceed? Submit this quote as an order for detailed review and production scheduling.</p>
+                                <form method="POST" action="{{ url_for('partner_submit_order') }}" enctype="multipart/form-data">
+                                    <input type="hidden" name="calculator_type" value="banner">
+                                    <input type="hidden" name="quote_data" value='{{ result | tojson }}'>
+                                    <input type="hidden" name="form_data" value='{{ form_data.to_dict() | tojson }}'>
+                                    
+                                    <!-- Include temp file information -->
+                                    {% if temp_files %}
+                                        {% for file in temp_files %}
+                                            <input type="hidden" name="temp_files" value='{{ file | tojson }}'>
+                                        {% endfor %}
+                                    {% endif %}
+                                    
+                                    <!-- Show uploaded files if any -->
+                                    {% if temp_files %}
+                                        <div class="mb-3">
+                                            <h6 class="text-success">📎 Uploaded Files ({{ temp_files|length }}):</h6>
+                                            <div class="small text-muted">
+                                                {% for file in temp_files %}
+                                                    <div>✓ {{ file.original_name }}</div>
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+                                    {% endif %}
+                                    
+                                    <div class="mb-3">
+                                        <label for="order_notes" class="form-label">Additional Order Notes (Optional)</label>
+                                        <textarea name="order_notes" id="order_notes" class="form-control" rows="3" 
+                                                  placeholder="Any special requirements, deadlines, or instructions for this order..."></textarea>
+                                    </div>
+                                    
+                                    <div class="d-grid">
+                                        <button type="submit" class="btn btn-warning btn-lg">
+                                            <i class="fas fa-paper-plane me-2"></i>Submit Order for Review
+                                        </button>
+                                    </div>
+                                </form>
+                                
+                                <div class="alert alert-info mt-3 mb-0">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    <small>After submission, you'll receive a detailed order confirmation and production timeline via email.</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function updateBannerSize() {
+            const sizeSelect = document.getElementById('banner-size-select');
+            const widthInput = document.getElementById('custom-width');
+            const heightInput = document.getElementById('custom-height');
+            
+            if (sizeSelect && widthInput && heightInput) {
+                const selectedValue = sizeSelect.value;
+                
+                if (selectedValue && selectedValue !== 'custom') {
+                    const dimensions = selectedValue.split('x');
+                    if (dimensions.length === 2) {
+                        widthInput.value = dimensions[0];
+                        heightInput.value = dimensions[1];
+                    }
+                }
+            }
+        }
+        
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            updateBannerSize();
+        });
+    </script>
+<script src="{{ url_for('static', filename='ui-interactions.js') }}"></script>
+</body>
+</html>
